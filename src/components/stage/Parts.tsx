@@ -52,7 +52,7 @@ export function Bar() {
  */
 function Hold<S extends string>({ hold }: { hold: StageHold<S> }) {
   return (
-    <div className={styles.held} data-held="">
+    <div data-held="">
       <div className={styles.head}>
         {hold.head.map((block, i) => (
           <Piece key={i} block={block} caret={false} />

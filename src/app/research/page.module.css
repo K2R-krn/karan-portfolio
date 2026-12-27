@@ -1,9 +1,31 @@
 /* The research page. Everything it is laid out by is the stage's own
-   stylesheet, shared with /work; this is the one thing that is only this
+   stylesheet, shared with /work; these are the sizes that are only this
    page's. */
 
 .page {
   /* The one big word, "Research", at the foot of the first screen. It is
      longer than "Work", so it is set smaller: the draft's own size. */
   --big: min(22.6vw, 62vh);
+
+  /* The held heading. It carries three things, not two, so it is set
+     smaller than a name in the run of the words, and its own gaps are
+     tighter: every step of the paper has to be read in full under it. */
+  --held-name: clamp(44px, 5.4vw, 92px);
+  --held-say: clamp(20px, 1.8vw, 30px);
+  --held-gap: clamp(14px, 2.2vh, 22px);
+  --held-pad: clamp(30px, 5.5vh, 48px);
+  /* A short fade at its foot, far below its own last line, so a line
+     going up under it is gone before it can be read against it. */
+  --held-fade: 8px;
+}
+
+/* A short, wide window: the heading has to give up more room still, so the
+   longest step, "Why", is read in full under it. */
+@media (min-width: 900px) and (max-height: 719px) {
+  .page {
+    --held-name-short: clamp(34px, 4vw, 58px);
+    --held-say-short: clamp(17px, 1.5vw, 24px);
+    --held-gap-short: clamp(10px, 1.6vh, 16px);
+    --held-pad-short: clamp(28px, 4.6vh, 38px);
+  }
 }

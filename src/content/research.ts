@@ -25,11 +25,11 @@ const parts: readonly StagePart<ResearchScene>[] = [
     blocks: [{ kind: "heading", text: "Research" }],
   },
 
+  /* ---- BERTBoost ---- */
+  /* The name, the two grey lines and the one big line stay at the top of the
+     window while every step of the paper passes under them. */
   {
-    scene: "days",
-    place: null,
-    caret: false,
-    blocks: [
+    head: [
       { kind: "name", text: "BERTBoost" },
       {
         kind: "role",
@@ -40,134 +40,137 @@ const parts: readonly StagePart<ResearchScene>[] = [
         text: "Predicts which intensive care patients will be back within 30 days.",
         link: null,
       },
+    ],
+    steps: [
       {
-        kind: "text",
-        text: "It reads the numbers in a patient\u2019s record, and the words too.",
+        scene: "days",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "text",
+            text: "It reads the numbers in a patient\u2019s record, and the words too.",
+          },
+        ],
+      },
+      {
+        scene: "record",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Why" },
+          {
+            kind: "say",
+            text: "The numbers looked fine. The note said he lived alone.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "A hospital record has two halves. One is structured: age, diagnoses, lab results. The other is what somebody wrote down: who is at home, and whether the medicines are being taken.",
+          },
+          {
+            kind: "text",
+            text: "Most models that predict readmission read only the first half. We wanted one that reads both.",
+          },
+        ],
+      },
+      {
+        scene: "stays",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "The data" },
+          { kind: "say", text: "About three in ten came back.", link: null },
+          {
+            kind: "text",
+            text: "We used 7,917 intensive care stays from MIMIC-III, a public research database with patient identities removed. The model\u2019s job was to spot those three in ten on the day they left.",
+          },
+        ],
+      },
+      {
+        scene: "squeeze",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Reading the words" },
+          { kind: "say", text: "A page of notes becomes 50 numbers.", link: null },
+          {
+            kind: "text",
+            text: "ClinicalBERT, a language model trained on hospital notes, turns each discharge summary into 768 numbers. We compressed those to 50, which keep 85% of the variation.",
+          },
+        ],
+      },
+      {
+        scene: "trees",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Putting the halves together" },
+          {
+            kind: "say",
+            text: "Numbers and words, side by side, in one model.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "XGBoost takes both and builds about 80 small decision trees. Each new tree corrects what the earlier ones got wrong.",
+          },
+        ],
+      },
+      {
+        scene: "found",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Results" },
+          {
+            kind: "say",
+            text: "Numbers alone found half of the patients who came back. With the notes, it found 73%.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "That is 684 of the 942 returns in the test set. Same kind of model, same patients. The difference was reading the notes.",
+          },
+        ],
+      },
+      {
+        scene: "measures",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "say",
+            text: "When it raised an alarm, it was right 95% of the time.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "Only 33 of its 717 alarms were false. Accuracy was 89.7%, and ROC-AUC, which measures how well it ranks risk, rose from 0.75 to 0.922.",
+          },
+        ],
+      },
+      {
+        scene: "clues",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "What it relied on" },
+          {
+            kind: "say",
+            text: "The notes were among its strongest clues.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "They ranked beside age, other illnesses and length of stay. Gender made little difference.",
+          },
+        ],
       },
     ],
   },
 
-  {
-    scene: "record",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Why" },
-      {
-        kind: "say",
-        text: "The numbers looked fine. The note said he lived alone.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "A hospital record has two halves. One is structured: age, diagnoses, lab results. The other is what somebody wrote down: who is at home, and whether the medicines are being taken.",
-      },
-      {
-        kind: "text",
-        text: "Most models that predict readmission read only the first half. We wanted one that reads both.",
-      },
-    ],
-  },
-
-  {
-    scene: "stays",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "The data" },
-      { kind: "say", text: "About three in ten came back.", link: null },
-      {
-        kind: "text",
-        text: "We used 7,917 intensive care stays from MIMIC-III, a public research database with patient identities removed. The model\u2019s job was to spot those three in ten on the day they left.",
-      },
-    ],
-  },
-
-  {
-    scene: "squeeze",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Reading the words" },
-      { kind: "say", text: "A page of notes becomes 50 numbers.", link: null },
-      {
-        kind: "text",
-        text: "ClinicalBERT, a language model trained on hospital notes, turns each discharge summary into 768 numbers. We compressed those to 50, which keep 85% of the variation.",
-      },
-    ],
-  },
-
-  {
-    scene: "trees",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Putting the halves together" },
-      {
-        kind: "say",
-        text: "Numbers and words, side by side, in one model.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "XGBoost takes both and builds about 80 small decision trees. Each new tree corrects what the earlier ones got wrong.",
-      },
-    ],
-  },
-
-  {
-    scene: "found",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Results" },
-      {
-        kind: "say",
-        text: "Numbers alone found half of the patients who came back. With the notes, it found 73%.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "That is 684 of the 942 returns in the test set. Same kind of model, same patients. The difference was reading the notes.",
-      },
-    ],
-  },
-
-  {
-    scene: "measures",
-    place: null,
-    caret: false,
-    blocks: [
-      {
-        kind: "say",
-        text: "When it raised an alarm, it was right 95% of the time.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "Only 33 of its 717 alarms were false. Accuracy was 89.7%, and ROC-AUC, which measures how well it ranks risk, rose from 0.75 to 0.922.",
-      },
-    ],
-  },
-
-  {
-    scene: "clues",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "What it relied on" },
-      {
-        kind: "say",
-        text: "The notes were among its strongest clues.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "They ranked beside age, other illnesses and length of stay. Gender made little difference.",
-      },
-    ],
-  },
-
+  /* ---- The heading lets go here ---- */
   {
     scene: "hospital",
     place: null,

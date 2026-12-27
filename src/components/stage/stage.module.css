@@ -118,6 +118,22 @@
   margin-left: -0.04em;
 }
 
+/* A held heading can be set smaller than a name in the run of the words: it
+   stays on the screen, so it has to leave room for the step under it. Each
+   page sets these; left alone they are the sizes above, so a page that says
+   nothing is laid out as it was. */
+.head h2 {
+  font-size: var(--held-name, clamp(50px, 7.6vw, 128px));
+}
+
+.head .say {
+  font-size: var(--held-say, clamp(25px, 2.7vw, 44px));
+}
+
+.head .role + .say {
+  margin-top: var(--held-gap, clamp(26px, 5vh, 48px));
+}
+
 .step h3 {
   color: var(--dim);
 }
@@ -192,29 +208,38 @@
   /* As wide as the words, so it never reaches the drawing. */
   width: min(43vw, 660px);
   /* The gap down to the first line, as it was inside the step. */
-  padding-bottom: clamp(26px, 5vh, 48px);
+  padding-bottom: var(--held-pad, clamp(26px, 5vh, 48px));
 }
 
 /* Black behind it, so the words going up disappear instead of showing
    through. It reaches up into the bar's own gradient and fades out at its
-   foot, where the words go under it. */
+   foot, where the words go under it. The fade has to end well short of the
+   last line of the heading, or a line passing under it is read twice. */
 .head::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: -30px 0 0;
-  background: linear-gradient(#000 calc(100% - 26px), transparent);
+  background: linear-gradient(#000 calc(100% - var(--held-fade, 26px)), transparent);
 }
 
 /* A short, wide window: a smaller heading, so the longest step still has
    room to be read under it. */
 @media (min-width: 900px) and (max-height: 719px) {
   .head h2 {
-    font-size: clamp(40px, 4.6vw, 72px);
+    font-size: var(--held-name-short, clamp(40px, 4.6vw, 72px));
+  }
+
+  .head .say {
+    font-size: var(--held-say-short, var(--held-say, clamp(25px, 2.7vw, 44px)));
+  }
+
+  .head .role + .say {
+    margin-top: var(--held-gap-short, var(--held-gap, clamp(26px, 5vh, 48px)));
   }
 
   .head {
-    padding-bottom: clamp(18px, 3vh, 30px);
+    padding-bottom: var(--held-pad-short, clamp(18px, 3vh, 30px));
   }
 }
 
@@ -240,10 +265,19 @@
   }
 
   /* The drawing fills the top of the window here, so only the name is
-     held, just under it. The role and the dates go up as usual. With no
-     box of its own the name is held by the run, as the block was. */
+     held, just under it. Everything else in the heading goes up as usual,
+     at the sizes the words have anywhere else. With no box of its own the
+     name is held by the run, as the block was. */
   .head {
     display: contents;
+  }
+
+  .head .say {
+    font-size: clamp(25px, 2.7vw, 44px);
+  }
+
+  .head .role + .say {
+    margin-top: clamp(26px, 5vh, 48px);
   }
 
   .head h2 {
@@ -258,11 +292,12 @@
     position: absolute;
     z-index: -1;
     inset: -16px 0 -22px;
-    background: linear-gradient(#000 calc(100% - 22px), transparent);
+    background: linear-gradient(#000 calc(100% - var(--held-fade, 22px)), transparent);
   }
 
-  /* The gap the held block's foot gave on a wider screen. */
-  .held .role {
+  /* The gap the held block's foot gave on a wider screen, under whatever
+     the heading ends in. */
+  .head > :last-child {
     margin-bottom: clamp(26px, 5vh, 48px);
   }
 
