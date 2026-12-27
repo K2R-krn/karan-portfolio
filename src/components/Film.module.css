@@ -1,0 +1,356 @@
+/* The film, ported from reference/draft-4.html. One tall scroller with a
+   pinned screen inside it: the first screen, the four project scenes, and the
+   coloured window that the cursor grows into. */
+
+.film {
+  position: relative;
+  height: 1300vh;
+}
+
+/* The #top anchor. */
+.film > i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Every layer inside the pinned screen sits on top of the last. */
+.sc {
+  position: absolute;
+  inset: 0;
+  padding: 72px var(--pad) var(--pad);
+}
+
+/* The cursor, grown into a window onto one flat colour. Hidden until the
+   film's loop clips it to the cursor, so nothing flashes before that. */
+.win {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+/* ---- The first screen ---- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(24px, 3.6vh, 42px);
+  padding-bottom: clamp(60px, 12vh, 120px);
+}
+
+.word {
+  font-weight: 500;
+  letter-spacing: -0.057em;
+  line-height: 0.8;
+  white-space: nowrap;
+  font-size: 26vw;
+  margin: 0;
+  padding-bottom: 0.06em;
+  user-select: none;
+}
+
+/* Orange only until the film takes over: the loop clears this background and
+   clips the coloured window to this box instead. */
+.caret {
+  display: inline-block;
+  width: 0.062em;
+  height: 0.86em;
+  margin-left: 0.075em;
+  vertical-align: -0.13em;
+  background: #ff5a1f;
+}
+
+.edge {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px var(--pad);
+  align-items: start;
+}
+
+.edge h1 {
+  grid-column: 1 / 3;
+  max-width: 22em;
+  font-size: clamp(20px, 1.9vw, 31px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+}
+
+.edge p:last-child {
+  grid-column: 4;
+}
+
+.hint {
+  grid-column: 3;
+}
+
+@media (max-width: 800px) {
+  .edge {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edge h1,
+  .edge p:last-child {
+    grid-column: 1;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+/* ---- The four name cards, inside the window ---- */
+
+.card {
+  position: absolute;
+  inset: 0;
+  color: #000;
+  /* The loop sets this every frame; 0 keeps the cards off the first paint. */
+  opacity: 0;
+  padding: clamp(76px, 12vh, 120px) var(--pad) var(--pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* White text on blue. */
+.light {
+  color: #fff;
+}
+
+.card h2 {
+  font-weight: 500;
+  letter-spacing: -0.057em;
+  line-height: 0.8;
+  white-space: nowrap;
+  margin-left: -0.05em;
+  padding-bottom: 0.12em;
+}
+
+.card p {
+  max-width: 15em;
+  font-size: clamp(30px, 4.6vw, 74px);
+  font-weight: 450;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* ---- The project scenes ---- */
+
+.job {
+  display: grid;
+  gap: clamp(18px, 4vh, 44px);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Words, drawing, caption. */
+.threeRows {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+/* Drawing, then words. */
+.twoRows {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px var(--pad);
+  align-items: start;
+}
+
+.words :global(.say) {
+  grid-column: 1 / 3;
+}
+
+.words p + p {
+  margin-top: 12px;
+}
+
+.source {
+  color: var(--ink);
+}
+
+.cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--dim);
+  font-size: 15px;
+}
+
+/* ---- Benchwarden: a bar for every commit ---- */
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(3px, 0.62vw, 10px);
+  min-height: 0;
+}
+
+.bars b {
+  flex: 1;
+  background: var(--low);
+}
+
+/* ---- EdgeRT: two lanes ---- */
+
+.lanes {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+.lanes > div {
+  position: relative;
+}
+
+.lanes > div > * {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.lanes span {
+  z-index: 9;
+  padding: clamp(10px, 1.4vw, 20px);
+  font-weight: 500;
+  font-size: clamp(28px, 6vw, 96px);
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.other {
+  width: 70.4%;
+  background: var(--low);
+}
+
+/* EdgeRT's own label reads on top of the coloured window, so it sits in the
+   pinned screen, a level above the scene. The loop places and fades it. */
+.tag {
+  position: absolute;
+  z-index: 9;
+  opacity: 0;
+  color: #fff;
+  padding: clamp(10px, 1.4vw, 20px);
+  font-weight: 500;
+  font-size: clamp(28px, 6vw, 96px);
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---- Kestrel: four cores, sharing their time ---- */
+
+.cores {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: clamp(4px, 0.7vh, 8px);
+}
+
+.cores > div {
+  display: flex;
+  gap: clamp(4px, 0.4vw, 7px);
+}
+
+.cores b {
+  background: var(--low);
+  color: #b7b7b2;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 8px 10px;
+  overflow: hidden;
+  transition:
+    background 0.5s,
+    color 0.5s;
+}
+
+.cores b.run {
+  background: #565652;
+  color: #fff;
+}
+
+.cores b.dead {
+  background: #0d0d0d;
+  color: #6f6f6b;
+  transition: none;
+}
+
+/* ---- KrushiSeva: both sides of one entry ---- */
+
+.ledger {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.rule {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: clamp(8px, 1vw, 16px);
+  transform: translateX(-50%);
+}
+
+.ledger > div {
+  padding-top: 14px;
+  border-top: 1px solid #5b5b57;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ledger > div:nth-child(2) {
+  padding-left: clamp(18px, 3vw, 44px);
+}
+
+.ledger strong {
+  display: block;
+  font-weight: 500;
+  font-size: clamp(34px, 9.4vw, 160px);
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+}
+
+@media (max-width: 800px) {
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.36;
+  }
+
+  .words :global(.say) {
+    grid-column: 1;
+  }
+
+  .words p + p {
+    margin-top: 6px;
+  }
+
+  .cap {
+    font-size: 13px;
+  }
+
+  .cores b {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+}

@@ -5,6 +5,7 @@
   --bg: #000;
   --ink: #f4f4f2;
   --dim: #9b9b97;
+  --low: #262625;
   --pad: clamp(16px, 2vw, 30px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

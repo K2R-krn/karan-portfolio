@@ -2,9 +2,8 @@
   position: relative;
   z-index: 6;
   height: 290vh;
-  /* The draft pulls this up over the film with margin-top:-30vh.
-     Part B restores it, once the film is there to overlap. */
-  margin-top: 0;
+  /* Pulled up over the end of the film. */
+  margin-top: -30vh;
   color: #000;
 }
 

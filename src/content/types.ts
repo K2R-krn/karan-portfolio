@@ -20,7 +20,7 @@ export type Caption = {
   readonly right: string;
 };
 
-/** The labels drawn inside a project's illustration. Part B renders these. */
+/** The labels drawn inside a project's illustration. */
 export type Lanes = {
   readonly mine: string;
   readonly other: string;
@@ -81,6 +81,8 @@ export type Hero = {
   readonly word: string;
   readonly intro: string;
   readonly status: string;
-  /** Shown once typing works, in part B. */
+  /** Under the name, while the name is the name. */
   readonly hint: string;
+  /** Under the name, while a visitor's own word is up there. */
+  readonly hintTyping: string;
 };

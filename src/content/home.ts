@@ -23,6 +23,7 @@ export const hero: Hero = {
   status:
     "M.Tech in Computer Science, NIT Warangal. Open to internships and placements.",
   hint: "Your keyboard works here. Type something.",
+  hintTyping: "Nice. It goes back to me in a moment.",
 };
 
 /** Order is fixed: Benchwarden, EdgeRT, Kestrel, KrushiSeva. */
@@ -37,7 +38,10 @@ export const projects: readonly Project[] = [
       say: "Slow code passes review because it still works. This finds the commit that did it, and explains why.",
       about: {
         text: "Benchmarks every commit in a pinned ARM64 container, searches back to the culprit, then an AI agent reads the evidence.",
-        link: null,
+        link: {
+          label: "Source",
+          href: "https://github.com/K2R-krn/benchwarden",
+        },
       },
       tools: "TypeScript, Python, Next.js, PostgreSQL, Redis, Docker, Valgrind",
       result:

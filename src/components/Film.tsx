@@ -1,0 +1,407 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { hero, projects } from "@/content";
+import { A, COL, END, LEN, filmId, menuId } from "./filmStops";
+import Cores from "./Cores";
+import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
+import styles from "./Film.module.css";
+
+/** Left, top, right, bottom, measured inside the pinned screen. */
+type Rect = [number, number, number, number];
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const io = (t: number) =>
+  t < 0.5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2;
+const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+const rgb = (a: readonly number[], b: readonly number[], t: number) =>
+  `rgb(${a.map((v, i) => Math.round(mix(v, b[i], t))).join()})`;
+
+/**
+ * Opening: taller first, then wider. Closing: narrower first, then shorter.
+ * A wide, flat target goes the other way round.
+ */
+function between(from: Rect, to: Rect, t: number, opening: boolean): Rect {
+  const slim = opening ? from : to;
+  const wide = slim[2] - slim[0] > (slim[3] - slim[1]) * 1.6;
+  let first = io(seg(t, 0, 0.62));
+  let second = io(seg(t, 0.3, 1));
+  if (!opening) [first, second] = [second, first];
+  const y = wide ? second : first;
+  const x = wide ? first : second;
+  return [
+    mix(from[0], to[0], x),
+    mix(from[1], to[1], y),
+    mix(from[2], to[2], x),
+    mix(from[3], to[3], y),
+  ];
+}
+
+/** The keys that type over the name. Everything else is left to the browser. */
+const TYPES = /^[\p{L}\p{N}.!?&+-]$/u;
+
+/**
+ * Hides the name before the first paint, so it cannot flash in full and
+ * vanish as the typing starts. It stays in the served HTML either way, and
+ * the film puts it back if this page was opened part way down.
+ */
+const EARLY = `(function(){var w=document.getElementById("typed");
+if(w&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&scrollY<50)w.textContent=""})()`;
+
+/**
+ * The film: 13 screens of scroll, one pinned screen, one rectangle. The
+ * cursor after the name opens into a full screen of colour for each project,
+ * then shrinks into a part of that project's drawing.
+ */
+export default function Film() {
+  const filmRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const winRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const wordRef = useRef<HTMLDivElement>(null);
+  const typedRef = useRef<HTMLSpanElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  const jobs = useRef<(HTMLElement | null)[]>([]);
+  const cards = useRef<(HTMLElement | null)[]>([]);
+  const slots = useRef<(HTMLElement | null)[]>([]);
+
+  const setJob = (i: number) => (el: HTMLElement | null) => {
+    jobs.current[i] = el;
+  };
+  const setCard = (i: number) => (el: HTMLElement | null) => {
+    cards.current[i] = el;
+  };
+  const setSlot = (i: number) => (el: HTMLElement | null) => {
+    slots.current[i] = el;
+  };
+
+  useEffect(() => {
+    const film = filmRef.current;
+    const pin = pinRef.current;
+    const win = winRef.current;
+    const screen = heroRef.current;
+    const word = wordRef.current;
+    const typed = typedRef.current;
+    const caret = caretRef.current;
+    const hint = hintRef.current;
+    const tag = tagRef.current;
+    if (!film || !pin || !win || !screen || !word || !typed || !caret || !hint || !tag) return;
+
+    const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(`#${menuId} a`),
+    );
+    const paperSection = document.getElementById("before");
+
+    let live = true;
+    let W = 1;
+    let V = 1;
+    let wordSlot: Rect = [0, 0, 0, 0];
+    let marks: Rect[] = [];
+    let spots: [number, number][] = [];
+    /* The last keystroke. The cursor stops blinking for a moment after one. */
+    let busy = 0;
+
+    /* The cursor is the window now, so it gives up its own colour. */
+    caret.style.background = "none";
+
+    /* ---- Measuring ---- */
+
+    const rectOf = (el: Element): Rect => {
+      const p = pin.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return [r.left - p.left, r.top - p.top, r.right - p.left, r.bottom - p.top];
+    };
+
+    const fitText = (el: HTMLElement, wide: number, tall: number) => {
+      el.style.fontSize = "100px";
+      el.style.fontSize = Math.min((100 * wide) / el.scrollWidth, tall) + "px";
+    };
+
+    const sizeWord = () => {
+      const pad = parseFloat(getComputedStyle(screen).paddingLeft);
+      word.style.width = "max-content";
+      word.style.fontSize = "100px";
+      word.style.fontSize =
+        Math.min((100 * (W - pad * 2)) / word.offsetWidth, V * 0.55) + "px";
+      wordSlot = rectOf(caret);
+    };
+
+    const measure = () => {
+      W = pin.clientWidth;
+      V = pin.clientHeight;
+      const pad = parseFloat(getComputedStyle(screen).paddingLeft);
+      for (const card of cards.current) {
+        const name = card?.querySelector<HTMLElement>("h2");
+        if (!name) continue;
+        name.style.width = "max-content";
+        fitText(name, W - pad * 1.6, V * 0.62);
+      }
+      sizeWord();
+      spots = links.map((l) => {
+        const b = l.getBoundingClientRect();
+        return [b.left, b.right];
+      });
+      marks = slots.current.map((el) => (el ? rectOf(el) : wordSlot));
+      /* EdgeRT's label sits over the colour, so the film places it by hand. */
+      const lane = marks[1];
+      if (lane) {
+        tag.style.left = lane[0] + "px";
+        tag.style.top = lane[1] + "px";
+      }
+    };
+
+    /* ---- One frame of the film, and the menu's colour with it ---- */
+
+    const show = (now: number) => {
+      const top = film.getBoundingClientRect().top;
+      const T = clamp(-top / innerHeight, 0, END);
+      const full: Rect = [0, 0, W, V];
+      let r: Rect = wordSlot;
+      let color = rgb(COL[0], COL[0], 0);
+      let blink = 1;
+      let cardOn = -1;
+      let cardA = 0;
+      const a = [0, 0, 0, 0];
+      const heroA = 1 - seg(T, A + 0.25, A + 0.6);
+
+      if (T <= A) {
+        if (!calm && now - busy > 500) blink = now % 1100 < 620 ? 1 : 0;
+      } else {
+        const u = T - A;
+        const i = Math.min(4, Math.floor(u / LEN));
+        const t = u - i * LEN;
+        const from = i ? marks[i - 1] : wordSlot;
+        if (t < 0.7) {
+          const c = clamp(i === 4 ? t / 0.55 : t / 0.7);
+          r = between(from, full, c, true);
+          color = rgb(COL[Math.max(0, i - 1)], COL[i], io(seg(c, 0, 0.7)));
+          if (i) a[i - 1] = 1 - seg(c, 0, 0.3);
+          if (i < 4) {
+            cardOn = i;
+            cardA = seg(c, 0.35, 0.6);
+          }
+        } else if (i === 4) {
+          r = full;
+          color = rgb(COL[4], COL[4], 0);
+        } else if (t < 1.15) {
+          r = full;
+          cardOn = i;
+          cardA = 1;
+          color = rgb(COL[i], COL[i], 0);
+        } else {
+          const c = seg(t, 1.15, 1.8);
+          r = between(full, marks[i], c, false);
+          color = rgb(COL[i], COL[i], 0);
+          cardOn = i;
+          cardA = 1 - seg(c, 0.05, 0.38);
+          a[i] = seg(c, 0.55, 1);
+        }
+      }
+
+      win.style.clipPath = `inset(${r[1].toFixed(1)}px ${(W - r[2]).toFixed(1)}px ${(V - r[3]).toFixed(1)}px ${r[0].toFixed(1)}px)`;
+      win.style.background = color;
+      win.style.opacity = String(blink);
+      screen.style.opacity = String(heroA);
+      screen.style.visibility = heroA ? "visible" : "hidden";
+      cards.current.forEach((c, i) => {
+        if (c) c.style.opacity = String(i === cardOn ? cardA : 0);
+      });
+      jobs.current.forEach((j, i) => {
+        if (!j) return;
+        j.style.opacity = String(a[i]);
+        j.style.visibility = a[i] > 0 ? "visible" : "hidden";
+      });
+      tag.style.opacity = String(a[1]);
+
+      /* Menu colour: dark on a light screen. */
+      const b = paperSection?.getBoundingClientRect();
+      const paper = !!b && b.top < 30 && b.bottom > 30;
+      const lit =
+        !!b &&
+        b.bottom > 30 &&
+        T > A &&
+        r[1] < 20 &&
+        cardOn !== 1 &&
+        !(T > A + LEN && T < A + 2 * LEN);
+      links.forEach((l, i) => {
+        const spot = spots[i];
+        if (!spot) return;
+        const x = (spot[0] + spot[1]) / 2;
+        l.style.color = paper || (lit && r[0] < x && r[2] > x) ? "#000" : "";
+      });
+    };
+
+    /* ---- The first screen is a real text field ---- */
+
+    const NAME = hero.word;
+    let text = typed.textContent ?? NAME;
+    let used = false;
+    let auto: ReturnType<typeof setInterval> | null = null;
+    let rest: ReturnType<typeof setTimeout> | null = null;
+    let opening: ReturnType<typeof setTimeout> | null = null;
+
+    const put = (t: string) => {
+      text = t;
+      typed.textContent = t;
+      busy = performance.now();
+      sizeWord();
+    };
+
+    const retype = () => {
+      if (auto) clearInterval(auto);
+      auto = setInterval(() => {
+        if (!NAME.startsWith(text)) {
+          put(text.slice(0, -1));
+          return;
+        }
+        if (text === NAME) {
+          if (auto) clearInterval(auto);
+          auto = null;
+          return;
+        }
+        put(NAME.slice(0, text.length + 1));
+      }, 95);
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (scrollY > innerHeight * 0.3) return;
+      const k = event.key;
+      if (k === "Backspace") event.preventDefault();
+      else if (!TYPES.test(k)) return;
+
+      if (auto) clearInterval(auto);
+      if (rest) clearTimeout(rest);
+      if (k === "Backspace") {
+        put(text.slice(0, -1));
+      } else {
+        if (!used || text === NAME) text = "";
+        if (text.length < 12) put(text + k);
+      }
+      used = true;
+      hint.textContent = hero.hintTyping;
+      rest = setTimeout(() => {
+        hint.textContent = hero.hint;
+        used = false;
+        retype();
+      }, 2600);
+    };
+
+    /* ---- Setup ---- */
+
+    measure();
+    addEventListener("resize", measure);
+    addEventListener("keydown", onKey);
+    document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
+
+    if (!calm && scrollY < 50) {
+      put("");
+      opening = setTimeout(retype, 450);
+    } else if (text !== NAME) {
+      /* Opened part way down the page: the name is simply there. */
+      put(NAME);
+    }
+
+    let raf = requestAnimationFrame(function frame(now: number) {
+      show(now);
+      raf = requestAnimationFrame(frame);
+    });
+
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", measure);
+      removeEventListener("keydown", onKey);
+      if (auto) clearInterval(auto);
+      if (rest) clearTimeout(rest);
+      if (opening) clearTimeout(opening);
+      for (const l of links) l.style.color = "";
+      caret.style.background = "";
+    };
+  }, []);
+
+  const [bench, edge, kestrel, krushiseva] = projects;
+
+  return (
+    <div className={styles.film} id={filmId} ref={filmRef}>
+      <i id="top" style={{ top: 0 }} />
+      <div className={styles.pin} ref={pinRef}>
+        <section className={`${styles.sc} ${styles.hero}`} ref={heroRef}>
+          <div className={styles.word} role="img" aria-label={hero.word} ref={wordRef}>
+            <span id="typed" ref={typedRef} suppressHydrationWarning>
+              {hero.word}
+            </span>
+            <span className={styles.caret} ref={caretRef} />
+          </div>
+          <div className={styles.edge}>
+            <h1>{hero.intro}</h1>
+            <p className={`dim ${styles.hint}`} ref={hintRef}>
+              {hero.hint}
+            </p>
+            <p>{hero.status}</p>
+          </div>
+        </section>
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
+
+        <section
+          className={`${styles.sc} ${styles.job} ${styles.threeRows}`}
+          ref={setJob(0)}
+        >
+          <SceneWords project={bench} />
+          <Bars slotRef={setSlot(0)} />
+          <Cap caption={bench.scene.caption} />
+        </section>
+
+        <section
+          className={`${styles.sc} ${styles.job} ${styles.twoRows}`}
+          ref={setJob(1)}
+        >
+          <Lanes lanes={edge.scene.lanes} slotRef={setSlot(1)} />
+          <SceneWords project={edge} />
+        </section>
+
+        <section
+          className={`${styles.sc} ${styles.job} ${styles.threeRows}`}
+          ref={setJob(2)}
+        >
+          <SceneWords project={kestrel} />
+          <Cores slotRef={setSlot(2)} />
+          <Cap caption={kestrel.scene.caption} />
+        </section>
+
+        <section
+          className={`${styles.sc} ${styles.job} ${styles.threeRows}`}
+          ref={setJob(3)}
+        >
+          <SceneWords project={krushiseva} />
+          <Ledger ledger={krushiseva.scene.ledger} slotRef={setSlot(3)} />
+          <Cap caption={krushiseva.scene.caption} />
+        </section>
+
+        <div className={styles.win} ref={winRef}>
+          {projects.map((project, i) => (
+            <div
+              key={project.slug}
+              className={[styles.card, project.colour === "blue" && styles.light]
+                .filter(Boolean)
+                .join(" ")}
+              ref={setCard(i)}
+            >
+              <p>{project.kind}</p>
+              <h2>{project.name}</h2>
+            </div>
+          ))}
+        </div>
+        <span className={styles.tag} ref={tagRef}>
+          {edge.scene.lanes?.mine}
+        </span>
+      </div>
+    </div>
+  );
+}
