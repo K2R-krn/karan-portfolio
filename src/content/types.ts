@@ -96,41 +96,99 @@ export type Hero = {
 /* ---- The work page ---- */
 
 /**
- * One piece of a job. Backticks in `text` mark a word of code, as on the
- * project pages.
+ * The drawing that belongs to a step. The stage looks the drawing up by
+ * this name, so the order of the steps can change without moving a drawing.
  */
-export type WorkBlock =
-  | { readonly kind: "text"; readonly text: string }
-  | { readonly kind: "note"; readonly text: string }
-  | { readonly kind: "list"; readonly items: readonly string[] };
+export type SceneName =
+  | "caret"
+  | "stack"
+  | "scanner"
+  | "spelling"
+  | "route"
+  | "mood"
+  | "board"
+  | "faster"
+  | "between"
+  | "edge"
+  | "frozen"
+  | "parts"
+  | "charts";
 
-/**
- * A part of a job. The label is the small heading above it, and is null
- * where the writing runs straight on from the opening line.
- */
-export type WorkPart = {
-  readonly label: string | null;
+/** One piece of a step. */
+export type WorkBlock =
+  /** The one big word at the top of the page. */
+  | { readonly kind: "heading"; readonly text: string }
+  /** A job's name. */
+  | { readonly kind: "name"; readonly text: string }
+  /** The grey lines under a name, and the grey tools line. */
+  | { readonly kind: "role"; readonly lines: readonly string[] }
+  /** The small grey word over a big line. */
+  | { readonly kind: "label"; readonly text: string }
+  /** The one big line of a step. It may end in a link. */
+  | { readonly kind: "say"; readonly text: string; readonly link: Link | null }
+  | { readonly kind: "text"; readonly text: string };
+
+/** One screen of the work page: its words, and the drawing beside them. */
+export type WorkStep = {
+  readonly scene: SceneName;
+  /** The first and last steps are laid out on their own. */
+  readonly place: "first" | "last" | null;
+  /** True where the real text cursor sits at the end of the last block. */
+  readonly caret: boolean;
   readonly blocks: readonly WorkBlock[];
 };
 
-/** One job: the name, what it was, when, and everything it says. */
-export type Job = {
-  readonly name: string;
-  readonly role: string;
-  readonly dates: string;
-  /** The one bold line under the dates. */
-  readonly opening: string;
-  readonly parts: readonly WorkPart[];
+/**
+ * Every word inside a drawing. The drawings hold no writing of their own:
+ * their labels and captions are here, with the rest of the site's words.
+ */
+export type Drawings = {
+  readonly stack: { readonly labels: readonly string[] };
+  readonly scanner: { readonly caption: string };
+  readonly spelling: { readonly word: string; readonly caption: string };
+  readonly route: { readonly caption: string };
+  readonly mood: { readonly caption: string };
+  readonly board: {
+    readonly columns: readonly string[];
+    readonly caption: string;
+  };
+  readonly faster: {
+    readonly figure: string;
+    readonly before: string;
+    readonly after: string;
+    readonly caption: string;
+  };
+  readonly between: {
+    readonly left: readonly string[];
+    readonly right: readonly string[];
+  };
+  /** The caption changes as the page is found, then straightened. */
+  readonly edge: {
+    readonly missing: string;
+    readonly worked: string;
+    readonly straight: string;
+  };
+  readonly frozen: { readonly stuck: string; readonly running: string };
+  readonly parts: {
+    readonly names: readonly string[];
+    readonly caption: string;
+  };
+  readonly charts: {
+    readonly roles: readonly string[];
+    readonly caption: string;
+    /** Where there is no mouse to move across the roles. */
+    readonly captionNarrow: string;
+  };
 };
 
 /** Everything the work page says. */
 export type WorkPage = {
+  /** The one big word, and the browser tab's title. */
   readonly heading: string;
   /** For the browser tab and for search results. */
   readonly description: string;
-  readonly jobs: readonly Job[];
-  /** The small line after the three jobs. */
-  readonly closing: Line;
+  readonly steps: readonly WorkStep[];
+  readonly drawings: Drawings;
 };
 
 /* ---- Project pages ---- */

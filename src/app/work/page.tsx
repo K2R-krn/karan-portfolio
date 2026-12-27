@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fullName, menuAway, work } from "@/content";
-import type { Job, WorkBlock, WorkPart } from "@/content";
+import type { WorkBlock, WorkStep } from "@/content";
+import Stage from "./Stage";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -10,13 +11,17 @@ export const metadata: Metadata = {
 };
 
 /**
- * The three jobs, newest first. The same bar, type and spacing as a project
- * page: the name is the big thing, and everything a job says is on the page
- * at once, with nothing behind a click or a hover.
+ * The work page: three jobs, one step at a time. Every word is served as
+ * plain HTML and reads in order without the canvas; the canvas only carries
+ * the one orange cursor from the heading, through a drawing for each step,
+ * and back to being a text cursor at the end.
  */
 export default function WorkPage() {
   return (
-    <>
+    <div className={styles.page}>
+      {/* First, so the stage can take the page root from its own parent. */}
+      <Stage />
+
       <nav className={styles.bar}>
         {menuAway.map((item) => (
           <Link key={item.href} href={item.href}>
@@ -25,85 +30,70 @@ export default function WorkPage() {
         ))}
       </nav>
 
-      <main>
-        <header className={styles.head}>
-          <h1>{work.heading}</h1>
-        </header>
-
-        <article className={styles.body}>
-          {work.jobs.map((job) => (
-            <Post key={job.name} job={job} />
-          ))}
-
-          <p className={styles.closing}>
-            {work.closing.text}
-            {work.closing.link && (
-              <>
-                {" "}
-                <a href={work.closing.link.href}>{work.closing.link.label}</a>
-              </>
-            )}
-          </p>
-        </article>
+      <main className={styles.main}>
+        {work.steps.map((step, i) => (
+          <Step key={i} step={step} />
+        ))}
       </main>
-    </>
+    </div>
   );
 }
 
-/**
- * One job. A long job and a short one are the same shape: the parts simply
- * run out, so a short job ends where it ends and leaves no gap behind it.
- */
-function Post({ job }: { job: Job }) {
+function Step({ step }: { step: WorkStep }) {
+  const place = step.place === "first" ? styles.first : step.place === "last" ? styles.last : "";
+  const tail = step.blocks.length - 1;
   return (
-    <section className={styles.job}>
-      <h2 className={styles.name}>{job.name}</h2>
-      <div className={`dim ${styles.when}`}>
-        <p>{job.role}</p>
-        <p>{job.dates}</p>
-      </div>
-      <p className={styles.opening}>{job.opening}</p>
-      {job.parts.map((part, i) => (
-        <Part key={part.label ?? i} part={part} />
+    <section className={`${styles.step} ${place}`} data-scene={step.scene}>
+      {step.blocks.map((block, i) => (
+        <Piece key={i} block={block} caret={step.caret && i === tail} />
       ))}
     </section>
   );
 }
 
-/** A part of a job, under its own small heading where it has one. */
-function Part({ part }: { part: WorkPart }) {
-  return (
-    <div className={styles.part}>
-      {part.label && <h3>{part.label}</h3>}
-      {part.blocks.map((block, i) => (
-        <Piece key={i} block={block} />
-      ))}
-    </div>
-  );
+/** The real text cursor, where a step ends in one. */
+function Caret() {
+  return <span className={styles.caret} data-caret="" />;
 }
 
-function Piece({ block }: { block: WorkBlock }) {
+function Piece({ block, caret }: { block: WorkBlock; caret: boolean }) {
   switch (block.kind) {
-    case "text":
-      return <p className={styles.text}>{code(block.text)}</p>;
-    case "note":
-      return <p className={`dim ${styles.note}`}>{code(block.text)}</p>;
-    case "list":
+    case "heading":
       return (
-        <ul className={styles.list}>
-          {block.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <h1>
+          {block.text}
+          {caret && <Caret />}
+        </h1>
       );
+    case "name":
+      return <h2>{block.text}</h2>;
+    case "role":
+      return (
+        <p className={styles.role}>
+          {block.lines.map((row, i) => (
+            <span key={row}>
+              {i > 0 && <br />}
+              {row}
+            </span>
+          ))}
+        </p>
+      );
+    case "label":
+      return <h3>{block.text}</h3>;
+    case "say":
+      return (
+        <p className={styles.say}>
+          {block.text}
+          {block.link && (
+            <>
+              {" "}
+              <a href={block.link.href}>{block.link.label}</a>
+            </>
+          )}
+          {caret && <Caret />}
+        </p>
+      );
+    case "text":
+      return <p>{block.text}</p>;
   }
-}
-
-/** Backticks in the content mark a word of code, as on the project pages. */
-function code(text: string) {
-  const parts = text.split("`");
-  if (parts.length === 1) return text;
-  return parts.map((part, i) =>
-    i % 2 ? <code key={i}>{part}</code> : <span key={i}>{part}</span>,
-  );
 }

@@ -1,16 +1,36 @@
-/* The work page. The same black, type, spacing and greys as the project
-   pages: the bar at the top, one big word with the orange cursor after it,
-   then the writing. Nothing here is new; it is the project page's ladder of
-   sizes with the colour block left off. */
+/* The work page, ported from reference/work-page-draft.html. One orange
+   cursor leaves the heading and becomes a part of a drawing for each step.
+   The drawing is on a canvas fixed over the page; everything here is the
+   page underneath it, and the sizes and spacing are the draft's. */
 
-/* ---- The bar at the top, as on a project page ---- */
+.page {
+  /* The draft sets this page a little larger than the rest of the site. */
+  font-size: 18px;
+  line-height: 1.45;
+}
 
+/* ---- The bar at the top ---- */
+
+/* Fixed, because the words scroll underneath it. The gradient behind it is
+   what keeps them from showing through. */
 .bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 12px var(--pad);
   font-weight: 500;
+  font-size: 17px;
+}
+
+.bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -14px;
+  background: linear-gradient(#000 68%, transparent);
 }
 
 .bar a {
@@ -22,26 +42,82 @@
   text-decoration: underline;
 }
 
-/* ---- The one word ---- */
+/* ---- The drawing ---- */
 
-.head {
-  padding: clamp(44px, 9vh, 110px) var(--pad) clamp(20px, 3vh, 34px);
+/* Over the page, and out of the way of everything: it takes no clicks, no
+   selection and no reading. */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.head h1 {
+/* ---- The words ---- */
+
+.main {
+  position: relative;
+  padding: 0 var(--pad);
+}
+
+/* On a wide screen a step keeps to the left of the drawing's half. */
+.step {
+  width: min(43vw, 660px);
+  padding-bottom: clamp(180px, 42vh, 420px);
+  transition: color 0.4s;
+}
+
+/* Only once the stage is running. Without it every step stays lit, so the
+   page reads the same with JavaScript turned off. */
+.page[data-live] .step:not(.on):not(.first):not(.last) {
+  color: #92928e;
+}
+
+/* The one big word, at the foot of the first screen. */
+.first {
+  width: auto;
+  height: 100vh;
+  height: 100svh;
+  padding: 0 0 clamp(26px, 5vh, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.last {
+  padding-bottom: 0;
+  min-height: 70vh;
+  min-height: 70svh;
+}
+
+.step h1 {
   font-weight: 500;
-  font-size: clamp(42px, 15vw, 280px);
+  font-size: min(40vw, 74vh);
   letter-spacing: -0.057em;
   line-height: 0.8;
-  white-space: nowrap;
   margin-left: -0.05em;
-  padding-bottom: 0.1em;
+  padding-bottom: 0.08em;
+  white-space: nowrap;
 }
 
-/* The text cursor, in the proportions it has everywhere else on the site. It
-   does not blink: nobody is typing here. */
-.head h1::after {
-  content: "";
+.step h2 {
+  font-weight: 500;
+  font-size: clamp(50px, 7.6vw, 128px);
+  letter-spacing: -0.057em;
+  line-height: 0.92;
+  margin-left: -0.04em;
+}
+
+.step h3 {
+  color: var(--dim);
+}
+
+/* The real text cursor. It holds its place in the line always: the stage
+   takes away only its colour, so nothing moves when the canvas takes over,
+   and it is the cursor you see before any of this runs. */
+.caret {
   display: inline-block;
   width: 0.062em;
   height: 0.86em;
@@ -50,130 +126,74 @@
   background: #ff5a1f;
 }
 
-/* ---- The writing ---- */
-
-.body {
-  max-width: 1180px;
-  padding: clamp(20px, 3vh, 40px) var(--pad) clamp(90px, 16vh, 180px);
+.last .caret {
+  width: 0.1em;
+  height: 1em;
+  vertical-align: -0.16em;
 }
 
-/* A hairline over every job, so a short job closes as plainly as a long
-   one and neither has to fill a space. */
-.job {
-  border-top: 1px solid #2e2e2c;
-  padding-top: clamp(22px, 3.4vh, 40px);
+.role {
+  color: var(--dim);
+  margin-top: 18px;
 }
 
-.job + .job {
-  margin-top: clamp(40px, 7vh, 80px);
-}
-
-.name {
-  font-weight: 500;
-  font-size: clamp(32px, 5vw, 76px);
-  letter-spacing: -0.057em;
-  line-height: 0.9;
-  white-space: nowrap;
-  margin-left: -0.04em;
-}
-
-/* Role on one line, dates under it, as close together as the two grey lines
-   on the projects list. */
-.when {
-  display: grid;
-  gap: 2px;
-  margin-top: clamp(12px, 1.8vh, 18px);
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.45;
-}
-
-.opening {
-  margin-top: clamp(16px, 2.4vh, 24px);
-  max-width: 24em;
-  font-weight: 600;
-  font-size: clamp(19px, 1.5vw, 24px);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+.say {
+  font-size: clamp(25px, 2.7vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
-.part {
-  margin-top: clamp(26px, 4vh, 44px);
+/* The space between the pieces of a step, by what follows what. */
+.step .role + .say {
+  margin-top: clamp(26px, 5vh, 48px);
 }
 
-.part > * + * {
-  margin-top: 16px;
+.step .say + p,
+.step h3 + p {
+  margin-top: 18px;
 }
 
-/* The same small heading as a section on a project page. */
-.part h3 {
-  font-weight: 500;
-  font-size: clamp(22px, 2.1vw, 34px);
-  letter-spacing: -0.032em;
-  line-height: 1.08;
-  max-width: 20em;
-}
-
-/* About 65 characters, as on a project page. */
-.text,
-.note,
-.list {
-  max-width: 33em;
-}
-
-.text {
-  font-size: clamp(17px, 1.25vw, 19px);
-  line-height: 1.5;
-}
-
-.note {
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.45;
-}
-
-.text code,
-.note code {
-  font-family: inherit;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-/* ---- The apps, one to a line ---- */
-
-.list {
-  font-size: clamp(17px, 1.25vw, 19px);
-  line-height: 1.5;
-}
-
-.list li {
-  position: relative;
-  padding-left: 1.5em;
-}
-
-.list li + li {
+.step h3 + .say {
   margin-top: 10px;
 }
 
-/* A flat dash, the width of the indent it sits in. */
-.list li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.72em;
-  width: 0.7em;
-  height: 1px;
-  background: var(--dim);
+.step p + .say,
+.step p + .role {
+  margin-top: 28px;
 }
 
-/* ---- The line after the three jobs ---- */
+.step p + p {
+  margin-top: 14px;
+}
 
-.closing {
-  margin-top: clamp(44px, 8vh, 90px);
+/* About 65 characters. The big lines run wider. */
+.step p:not(.role):not(.say) {
   max-width: 33em;
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.45;
 }
 
-/* A plain inline link, as "Read it at Springer" is on the home page: it sits
-   inside the sentence, so it keeps the line's own height and its focus ring
-   stays clear of the line above. */
+@media (max-width: 899px) {
+  .page {
+    font-size: 17px;
+  }
+
+  /* The drawing takes the top of the window, so a step has the full width. */
+  .step {
+    width: auto;
+  }
+
+  /* The first and last steps keep the padding they set for themselves: in
+     the draft they outrank this rule by being addressed by name. */
+  .step:not(.first):not(.last) {
+    padding-bottom: 34vh;
+  }
+
+  .step h2 {
+    font-size: clamp(48px, 14vw, 110px);
+  }
+
+  .last {
+    min-height: 62vh;
+    min-height: 62svh;
+  }
+}
