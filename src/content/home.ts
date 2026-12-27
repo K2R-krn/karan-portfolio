@@ -103,27 +103,27 @@ export const projects: readonly Project[] = [
   {
     slug: "krushiseva",
     name: "KrushiSeva",
-    kind: "Full-stack business software, an ERP",
+    kind: "Backend for business software, an ERP",
     colour: "green",
     link: null,
     scene: {
-      say: "Every entry has two sides, and they always match. Even when a request arrives twice.",
+      say: "Every entry has two sides. If they don't match, nothing is saved.",
       about: {
-        text: "Replaces TallyPrime for an agricultural supplies business with many branches. Designed and built alone.",
+        text: "Being built to replace TallyPrime for an agricultural supplies business with several branches. Designed and built alone.",
         link: null,
       },
       tools: "Node.js, TypeScript, Prisma, PostgreSQL, Supabase",
       result:
-        "Six voucher types: credit note, debit note, stock adjustment, stock transfer, contra and journal.",
+        "Sales, purchases, payments and daily cash close work today. The web app comes next.",
       note: "Four roles decide who can see and do what.",
       caption: {
-        left: "A stock transfer between two branches.",
+        left: "A sale, part paid in cash.",
         right: "Sample figures",
       },
       lanes: null,
       ledger: {
-        debit: { side: "Debit", detail: "Stock, second branch", amount: "48,000" },
-        credit: { side: "Credit", detail: "Stock, main branch", amount: "48,000" },
+        debit: { side: "Debit", detail: "Cash and customer", amount: "1,050" },
+        credit: { side: "Credit", detail: "Sales and GST", amount: "1,050" },
       },
     },
   },

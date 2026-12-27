@@ -125,6 +125,26 @@ export type Chart = {
   readonly groups: readonly Group[];
 };
 
+/** One line of a two-sided entry: what it is, and how much. */
+export type Entry = {
+  readonly label: string;
+  readonly amount: string;
+};
+
+/** One side of a two-sided entry. The total is the sum of the lines. */
+export type Side = {
+  readonly head: string;
+  readonly lines: readonly Entry[];
+  readonly total: Entry;
+};
+
+/** Both sides of one entry, drawn in the page as two columns. */
+export type Sides = {
+  readonly left: Side;
+  readonly right: Side;
+  readonly caption: string;
+};
+
 /**
  * One piece of a section. A section can hold any number of these, in any
  * order, so a page can be three sentences or ten sections.
@@ -136,6 +156,7 @@ export type Block =
   | { readonly kind: "steps"; readonly steps: readonly string[] }
   | { readonly kind: "table"; readonly table: Table }
   | { readonly kind: "chart"; readonly chart: Chart }
+  | { readonly kind: "sides"; readonly sides: Sides }
   | { readonly kind: "picture"; readonly picture: Picture };
 
 /** A part of a page. The heading is null where the writing runs on. */
@@ -154,6 +175,8 @@ export type ProjectPage = {
   readonly tools: string;
   /** Null where there is no public repository. */
   readonly source: Link | null;
+  /** A status word at the top of the page, in both versions. Null for none. */
+  readonly label: string | null;
   /** For the browser tab and for search results. */
   readonly description: string;
   readonly simple: readonly Section[];

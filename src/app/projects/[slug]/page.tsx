@@ -11,7 +11,7 @@ import {
   viewHref,
   views,
 } from "@/content";
-import type { Block, Chart, Picture, Section } from "@/content";
+import type { Block, Chart, Picture, Section, Sides } from "@/content";
 import styles from "./page.module.css";
 
 type Props = {
@@ -59,11 +59,14 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         <div className={styles.meta}>
           <p className="say">{page.oneLine}</p>
           <p className="dim">{page.tools}</p>
+          {/* The code link and the status word share the last column, and a
+              page with neither leaves nothing behind. */}
           {page.source && (
-            <p className={styles.source}>
+            <p className={styles.aside}>
               <a href={page.source.href}>{page.source.label}</a>
             </p>
           )}
+          {page.label && <p className={`dim ${styles.aside}`}>{page.label}</p>}
         </div>
 
         {/* Real links: they work without JavaScript, and they keep the page
@@ -152,6 +155,8 @@ function Piece({ block }: { block: Block }) {
       );
     case "chart":
       return <Graph chart={block.chart} />;
+    case "sides":
+      return <TwoSides sides={block.sides} />;
     case "picture":
       return <Shot picture={block.picture} />;
   }
@@ -188,6 +193,40 @@ function Graph({ chart }: { chart: Chart }) {
           </ul>
         </div>
       ))}
+    </figure>
+  );
+}
+
+/**
+ * Both sides of one entry, as two columns with a thin green line between
+ * them, like the ledger on the home page. Each side is a small table, so a
+ * screen reader reads "Debit, Cash 500" and every figure keeps its name.
+ */
+function TwoSides({ sides }: { sides: Sides }) {
+  return (
+    <figure className={styles.sides}>
+      <div className={styles.pair}>
+        {[sides.left, sides.right].map((side) => (
+          <div key={side.head} className={styles.side}>
+            <table>
+              <caption>{side.head}</caption>
+              <tbody>
+                {side.lines.map((line) => (
+                  <tr key={line.label}>
+                    <th scope="row">{line.label}</th>
+                    <td>{line.amount}</td>
+                  </tr>
+                ))}
+                <tr className={styles.sum}>
+                  <th scope="row">{side.total.label}</th>
+                  <td>{side.total.amount}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+      <figcaption>{sides.caption}</figcaption>
     </figure>
   );
 }

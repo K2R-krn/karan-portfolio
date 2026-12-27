@@ -35,6 +35,7 @@ export const projectPages: readonly ProjectPage[] = [
       "Finds the commit that made your C++ code slower, and suggests why.",
     tools: "C++, Callgrind, TypeScript, Next.js, PostgreSQL, LLM agents",
     source: { label: "Source", href: "https://github.com/K2R-krn/benchwarden" },
+    label: null,
     description:
       "Finds the commit that made your C++ code slower, and suggests why. A benchmarking tool by Karansinh Rathod.",
     simple: [
@@ -193,6 +194,7 @@ export const projectPages: readonly ProjectPage[] = [
       "Runs neural networks on ARM processors. With ten threads, faster than ONNX Runtime.",
     tools: "C++20, ARM NEON, int8 quantization, ONNX, CMake, Python",
     source: { label: "Source", href: "https://github.com/K2R-krn/EdgeRT" },
+    label: null,
     description:
       "Runs neural networks on ARM processors. With ten threads, faster than ONNX Runtime. A neural network engine in C++ by Karansinh Rathod.",
     simple: [
@@ -341,6 +343,7 @@ export const projectPages: readonly ProjectPage[] = [
       "Four cores, many programs. When one crashes, the rest keep running.",
     tools: "C, AArch64 assembly, QEMU, SMP, virtual memory",
     source: { label: "Source", href: "https://github.com/K2R-krn/kestrel" },
+    label: null,
     description:
       "Four cores, many programs. When one crashes, the rest keep running. An operating system kernel for ARM64, written in C and assembly by Karansinh Rathod.",
     simple: [
@@ -463,6 +466,155 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "text",
             text: "Run EdgeRT on it, so a neural network runs with no Linux underneath. Then copy-on-write fork, a run queue for each core, and a Raspberry Pi port.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "krushiseva",
+    oneLine:
+      "Every entry has two sides. If they don't match, nothing is saved.",
+    tools: "Node.js, TypeScript, Prisma, PostgreSQL, Supabase",
+    source: null,
+    label: "In development",
+    description:
+      "Every entry has two sides. If they don't match, nothing is saved. Backend for business software, an ERP, by Karansinh Rathod.",
+    simple: [
+      {
+        heading: null,
+        blocks: [
+          {
+            kind: "text",
+            text: "An agricultural supplies business with several branches keeps its accounts in TallyPrime. I'm building a replacement, alone, that is easier for everyday shop staff.",
+          },
+          {
+            kind: "text",
+            text: "When a customer pays part in cash and owes the rest, staff enter it once. KrushiSeva updates the bill, stock and accounts together. If any part fails, nothing is saved.",
+          },
+          {
+            kind: "text",
+            text: "The part that runs behind the screens is built. The screens come next.",
+          },
+          {
+            kind: "sides",
+            sides: {
+              left: {
+                head: "Debit",
+                lines: [
+                  { label: "Cash", amount: "500" },
+                  { label: "Customer owes", amount: "550" },
+                ],
+                total: { label: "Total", amount: "1,050" },
+              },
+              right: {
+                head: "Credit",
+                lines: [
+                  { label: "Sales", amount: "1,000" },
+                  { label: "CGST", amount: "25" },
+                  { label: "SGST", amount: "25" },
+                ],
+                total: { label: "Total", amount: "1,050" },
+              },
+              caption:
+                "A sale of \u20b91,000 plus 5% GST, part paid in cash. Sample figures.",
+            },
+          },
+        ],
+      },
+    ],
+    inDepth: [
+      {
+        heading: "Why I'm building it",
+        blocks: [
+          {
+            kind: "text",
+            text: "I want shop staff to record a sale, and the software to do the bookkeeping.",
+          },
+        ],
+      },
+      {
+        heading: "One sale, start to finish",
+        blocks: [
+          {
+            kind: "text",
+            text: "A customer buys goods for \u20b91,000 plus 5% GST, pays \u20b9500 and owes \u20b9550.",
+          },
+          {
+            kind: "steps",
+            steps: [
+              "Check: the user's role, the branch, and that the day is still open",
+              "Calculate: GST for each line, in whole paise",
+              "Lock: the stock rows, always in the same order, to avoid deadlocks",
+              "Number: the next invoice number for that branch and year",
+              "Save: the bill, stock, ledger lines and audit record, in one transaction",
+            ],
+          },
+          {
+            kind: "text",
+            text: "The ledger lines must add up to zero, or everything is rolled back.",
+          },
+        ],
+      },
+      {
+        heading: "When a request arrives twice",
+        blocks: [
+          {
+            kind: "text",
+            text: "Each request carries a key, and its result is saved in the same transaction as the bill. If the request is retried after it succeeds, the saved answer comes back and nothing is recorded again.",
+          },
+        ],
+      },
+      {
+        heading: "A hard part: locking a row that doesn't exist",
+        blocks: [
+          {
+            kind: "text",
+            text: "Each branch has a counter for invoice numbers, locked while a bill is saved. But on the first sale of a financial year there is no counter to lock, so two bills could clash. Now the counter is created first, then locked.",
+          },
+        ],
+      },
+      {
+        heading: "Fixing a bill without erasing it",
+        blocks: [
+          {
+            kind: "text",
+            text: "Editing never changes old ledger or stock rows. It adds rows that reverse them, then adds the new ones.",
+          },
+        ],
+      },
+      {
+        heading: "In numbers",
+        blocks: [
+          {
+            kind: "table",
+            table: {
+              head: ["What", "Count"],
+              rows: [
+                ["Database tables", "24"],
+                ["API endpoints", "49"],
+                ["Automated tests written", "217"],
+                ["User roles", "4"],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        heading: "Limits",
+        blocks: [
+          {
+            kind: "text",
+            text: "Nobody uses it yet. It has no web app, printed invoices, returns or stock transfers. Bills made on the same day in one branch are saved one at a time.",
+          },
+        ],
+      },
+      {
+        heading: "Next",
+        blocks: [
+          {
+            kind: "text",
+            text: "Returns and purchase corrections, daily reports, the web app, and moving balances over from TallyPrime. Then it will run beside TallyPrime for about two weeks before the switch.",
           },
         ],
       },

@@ -83,7 +83,8 @@
   grid-column: 1 / 3;
 }
 
-.source {
+/* The code link, and the status word where a project has one. */
+.aside {
   grid-column: 4;
 }
 
@@ -145,7 +146,9 @@
 }
 
 .body section > .shot + *,
-.body section > * + .shot {
+.body section > * + .shot,
+.body section > .sides + *,
+.body section > * + .sides {
   margin-top: clamp(26px, 4.5vh, 48px);
 }
 
@@ -310,6 +313,73 @@
   background: #2b3cff;
 }
 
+/* ---- Both sides of one entry ---- */
+
+.sides {
+  margin: 0;
+  max-width: 33em;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* The thin line between the two sides, in the project's own green. */
+.pair > .side + .side {
+  padding-left: clamp(14px, 2.4vw, 32px);
+  border-left: 1px solid #c8e66a;
+}
+
+.pair > .side:first-child {
+  padding-right: clamp(14px, 2.4vw, 32px);
+}
+
+.side table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.35;
+}
+
+.side caption {
+  text-align: left;
+  font-weight: 500;
+  padding-bottom: 10px;
+}
+
+.side th,
+.side td {
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 0;
+  border-bottom: 1px solid #2e2e2c;
+}
+
+.side th {
+  padding-right: 12px;
+}
+
+.side td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The total sits under the last line, and closes the column. */
+.sum th,
+.sum td {
+  font-weight: 500;
+  border-bottom: 0;
+}
+
+.sides figcaption {
+  margin-top: clamp(14px, 2vh, 20px);
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 /* ---- Pictures ---- */
 
 .shot {
@@ -342,7 +412,7 @@
   }
 
   .meta :global(.say),
-  .source {
+  .aside {
     grid-column: 1;
   }
 
