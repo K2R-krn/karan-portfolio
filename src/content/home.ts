@@ -35,7 +35,7 @@ export const projects: readonly Project[] = [
     colour: "orange",
     link: "https://github.com/K2R-krn/benchwarden",
     scene: {
-      say: "Slow code passes review because it still works. This finds the commit that did it, and explains why.",
+      say: "Slow code passes review because it still works. This finds the commit that did it, and suggests why.",
       about: {
         text: "Benchmarks every commit in a pinned ARM64 container, searches back to the culprit, then an AI agent reads the evidence.",
         link: {
@@ -46,7 +46,7 @@ export const projects: readonly Project[] = [
       tools: "TypeScript, Python, Next.js, PostgreSQL, Redis, Docker, Valgrind",
       result:
         "Caught 13 of 15 planted regressions, with no false alarms on 15 harmless patches.",
-      note: "Deterministic metrics, on a labelled 30-patch corpus.",
+      note: "On 30 labelled test patches. Suspicious timings were measured again.",
       caption: {
         left: "Each bar is a commit. The tall one got slower.",
         right: "Illustration",

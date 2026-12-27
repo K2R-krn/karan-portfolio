@@ -86,3 +86,54 @@ export type Hero = {
   /** Under the name, while a visitor's own word is up there. */
   readonly hintTyping: string;
 };
+
+/* ---- Project pages ---- */
+
+/** A picture, at its real pixel size. It is never shown larger than that. */
+export type Picture = {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  /** What the picture shows, for anyone who cannot see it. */
+  readonly alt: string;
+  readonly caption: string;
+};
+
+export type Table = {
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+};
+
+/**
+ * One piece of a section. A section can hold any number of these, in any
+ * order, so a page can be three sentences or ten sections.
+ * Backticks in `text` mark a word of code.
+ */
+export type Block =
+  | { readonly kind: "text"; readonly text: string }
+  | { readonly kind: "note"; readonly text: string }
+  | { readonly kind: "steps"; readonly steps: readonly string[] }
+  | { readonly kind: "table"; readonly table: Table }
+  | { readonly kind: "picture"; readonly picture: Picture };
+
+/** A part of a page. The heading is null where the writing runs on. */
+export type Section = {
+  readonly heading: string | null;
+  readonly blocks: readonly Block[];
+};
+
+/** The two versions of a project page. Simple is the default. */
+export type View = "simple" | "in-depth";
+
+/** Everything a project page says. Either version may be empty. */
+export type ProjectPage = {
+  readonly slug: string;
+  readonly oneLine: string;
+  readonly tools: string;
+  /** Null where there is no public repository. */
+  readonly source: Link | null;
+  /** For the browser tab and for search results. */
+  readonly description: string;
+  readonly simple: readonly Section[];
+  readonly inDepth: readonly Section[];
+};

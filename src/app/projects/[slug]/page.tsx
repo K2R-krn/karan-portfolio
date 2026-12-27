@@ -1,0 +1,186 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  fullName,
+  menuAway,
+  projectPage,
+  projects,
+  readView,
+  viewHref,
+  views,
+} from "@/content";
+import type { Block, Picture, Section } from "@/content";
+import styles from "./page.module.css";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  const page = projectPage(slug);
+  if (!project || !page) return {};
+  return {
+    title: `${project.name} \u2014 ${fullName}`,
+    description: page.description,
+  };
+}
+
+export default async function ProjectPage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  const page = projectPage(slug);
+  /* Only the projects with a page of their own exist at this address. */
+  if (!project || !page) notFound();
+
+  const view = readView((await searchParams).view);
+  const sections = view === "in-depth" ? page.inDepth : page.simple;
+
+  return (
+    <>
+      <nav className={styles.bar}>
+        {menuAway.map((item) => (
+          <Link key={item.href} href={item.href}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <main>
+        <header className={`${styles.head} ${styles[project.colour]}`}>
+          <p>{project.kind}</p>
+          <h1>{project.name}</h1>
+        </header>
+
+        <div className={styles.meta}>
+          <p className="say">{page.oneLine}</p>
+          <p className="dim">{page.tools}</p>
+          {page.source && (
+            <p className={styles.source}>
+              <a href={page.source.href}>{page.source.label}</a>
+            </p>
+          )}
+        </div>
+
+        {/* Real links: they work without JavaScript, and they keep the page
+            where it is instead of piling up in the history. */}
+        <nav className={styles.views} aria-label="Version">
+          {views.map((item) => {
+            const on = item.id === view;
+            return (
+              <Link
+                key={item.id}
+                href={viewHref(slug, item.id)}
+                replace
+                scroll={false}
+                aria-current={on ? "page" : undefined}
+                className={on ? styles.on : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <article className={styles.body}>
+          {sections.map((section, i) => (
+            <Part key={section.heading ?? i} section={section} />
+          ))}
+        </article>
+      </main>
+    </>
+  );
+}
+
+function Part({ section }: { section: Section }) {
+  return (
+    <section>
+      {section.heading && <h2>{section.heading}</h2>}
+      {section.blocks.map((block, i) => (
+        <Piece key={i} block={block} />
+      ))}
+    </section>
+  );
+}
+
+function Piece({ block }: { block: Block }) {
+  switch (block.kind) {
+    case "text":
+      return <p className={styles.text}>{code(block.text)}</p>;
+    case "note":
+      return <p className={`dim ${styles.note}`}>{code(block.text)}</p>;
+    case "steps":
+      return (
+        <ol className={styles.steps}>
+          {block.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      );
+    case "table":
+      return (
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {block.table.head.map((cell) => (
+                <th key={cell} scope="col">
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.table.rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, i) =>
+                  i === 0 ? (
+                    <th key={i} scope="row">
+                      {cell}
+                    </th>
+                  ) : (
+                    <td key={i}>{cell}</td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    case "picture":
+      return <Shot picture={block.picture} />;
+  }
+}
+
+/**
+ * A picture, never larger than its real size, and clickable: the writing
+ * inside these is small on a phone.
+ */
+function Shot({ picture }: { picture: Picture }) {
+  return (
+    <figure className={styles.shot} style={{ maxWidth: `${picture.width}px` }}>
+      <a href={picture.src}>
+        <Image
+          src={picture.src}
+          alt={picture.alt}
+          width={picture.width}
+          height={picture.height}
+          sizes={`(max-width: ${picture.width}px) 100vw, ${picture.width}px`}
+        />
+      </a>
+      <figcaption>{picture.caption}</figcaption>
+    </figure>
+  );
+}
+
+/** Backticks in the content mark a word of code. */
+function code(text: string) {
+  const parts = text.split("`");
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    i % 2 ? <code key={i}>{part}</code> : <span key={i}>{part}</span>,
+  );
+}

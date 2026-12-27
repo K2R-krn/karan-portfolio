@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hero, projects } from "@/content";
-import { A, COL, END, LEN, filmId, menuId } from "./filmStops";
+import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
 import styles from "./Film.module.css";
@@ -331,6 +331,8 @@ export default function Film() {
   return (
     <div className={styles.film} id={filmId} ref={filmRef}>
       <i id="top" style={{ top: 0 }} />
+      {/* Where the Work link lands, so another page can link straight to it. */}
+      <i id="work" style={{ top: `${WORK * 100}vh` }} />
       <div className={styles.pin} ref={pinRef}>
         <section className={`${styles.sc} ${styles.hero}`} ref={heroRef}>
           <div className={styles.word} role="img" aria-label={hero.word} ref={wordRef}>
