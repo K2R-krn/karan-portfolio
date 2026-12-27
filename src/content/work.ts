@@ -1,4 +1,4 @@
-import type { Drawings, WorkPage, WorkPart } from "./types";
+import type { StagePart, WorkDrawings, WorkPage, WorkScene } from "./types";
 
 /** For the browser tab and for search results. */
 const workDescription =
@@ -8,7 +8,7 @@ const workDescription =
  * The page, one screen at a time. Each step names the drawing that belongs
  * beside it; the stage picks the drawing by that name.
  */
-const parts: readonly WorkPart[] = [
+const parts: readonly StagePart<WorkScene>[] = [
   {
     scene: "caret",
     place: "first",
@@ -267,17 +267,14 @@ const parts: readonly WorkPart[] = [
       {
         kind: "say",
         text: "Also in 2025, I published BERTBoost, research on predicting ICU readmissions.",
-        link: {
-          label: "Read it at Springer",
-          href: "https://link.springer.com/chapter/10.1007/978-3-032-07373-0_12",
-        },
+        link: { label: "Read more", href: "/research" },
       },
     ],
   },
 ];
 
 /** Every word inside a drawing. The drawings themselves hold none. */
-const drawings: Drawings = {
+const drawings: WorkDrawings = {
   stack: { labels: ["Mobile", "Web", "Backend"] },
   scanner: { caption: "Illustration" },
   spelling: { word: "spell", caption: "Sample progress" },

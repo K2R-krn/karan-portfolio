@@ -93,13 +93,14 @@ export type Hero = {
   readonly hintTyping: string;
 };
 
-/* ---- The work page ---- */
+/* ---- The pages that are scrolled one step at a time ---- */
 
 /**
- * The drawing that belongs to a step. The stage looks the drawing up by
- * this name, so the order of the steps can change without moving a drawing.
+ * The drawing that belongs to a step of the work page. The stage looks the
+ * drawing up by this name, so the order of the steps can change without
+ * moving a drawing.
  */
-export type SceneName =
+export type WorkScene =
   | "caret"
   | "stack"
   | "scanner"
@@ -114,8 +115,22 @@ export type SceneName =
   | "parts"
   | "charts";
 
+/** The same, for the research page. Each page has its own drawings. */
+export type ResearchScene =
+  | "caret"
+  | "numbers"
+  | "days"
+  | "record"
+  | "stays"
+  | "squeeze"
+  | "trees"
+  | "found"
+  | "measures"
+  | "clues"
+  | "hospital";
+
 /** One piece of a step. */
-export type WorkBlock =
+export type StageBlock =
   /** The one big word at the top of the page. */
   | { readonly kind: "heading"; readonly text: string }
   /** A job's name. */
@@ -128,35 +143,38 @@ export type WorkBlock =
   | { readonly kind: "say"; readonly text: string; readonly link: Link | null }
   | { readonly kind: "text"; readonly text: string };
 
-/** One screen of the work page: its words, and the drawing beside them. */
-export type WorkStep = {
-  readonly scene: SceneName;
+/**
+ * One screen: its words, and the drawing beside them. The scene names are
+ * the page's own, so a step can only ask for a drawing that page has.
+ */
+export type StageStep<S extends string> = {
+  readonly scene: S;
   /** The first and last steps are laid out on their own. */
   readonly place: "first" | "last" | null;
-  /** True where the real text cursor sits at the end of the last block. */
+  /** True where the real text cursor sits at the end of the step's big line. */
   readonly caret: boolean;
-  readonly blocks: readonly WorkBlock[];
+  readonly blocks: readonly StageBlock[];
 };
 
 /**
  * A run of steps that share one heading. The heading is held at the top of
  * the window while they pass under it, and lets go at the end of the run.
  */
-export type WorkHold = {
+export type StageHold<S extends string> = {
   /** The name, the role and the dates: what stays at the top. */
-  readonly head: readonly WorkBlock[];
+  readonly head: readonly StageBlock[];
   /** The steps held under it, in order. */
-  readonly steps: readonly WorkStep[];
+  readonly steps: readonly StageStep<S>[];
 };
 
 /** The page in order: steps on their own, and runs held under one heading. */
-export type WorkPart = WorkStep | WorkHold;
+export type StagePart<S extends string> = StageStep<S> | StageHold<S>;
 
 /**
- * Every word inside a drawing. The drawings hold no writing of their own:
- * their labels and captions are here, with the rest of the site's words.
+ * Every word inside a work drawing. The drawings hold no writing of their
+ * own: their labels and captions are here, with the rest of the site's words.
  */
-export type Drawings = {
+export type WorkDrawings = {
   readonly stack: { readonly labels: readonly string[] };
   readonly scanner: { readonly caption: string };
   readonly spelling: { readonly word: string; readonly caption: string };
@@ -201,8 +219,98 @@ export type WorkPage = {
   readonly heading: string;
   /** For the browser tab and for search results. */
   readonly description: string;
-  readonly parts: readonly WorkPart[];
-  readonly drawings: Drawings;
+  readonly parts: readonly StagePart<WorkScene>[];
+  readonly drawings: WorkDrawings;
+};
+
+/* ---- The research page ---- */
+
+/** One row of the four measures: the same model, with and without the notes. */
+export type Measure = {
+  /** What the measure means, in plain words. */
+  readonly line: string;
+  /** Its usual name. */
+  readonly name: string;
+  /** Numbers alone, then numbers and notes. */
+  readonly alone: number;
+  readonly both: number;
+  /**
+   * How the two numbers are written: "percent" for 89.7%, "ratio" for 0.922.
+   * A ratio is written exactly as it is given here.
+   */
+  readonly as: "percent" | "ratio";
+};
+
+/** Every word and number inside a research drawing. */
+export type ResearchDrawings = {
+  /** The phrases from a note, hidden among the numbers on the first screen. */
+  readonly numbers: { readonly hidden: readonly string[] };
+  /** The days a patient is counted for after leaving. */
+  readonly days: { readonly span: number; readonly caption: string };
+  /** One record, in two halves: the numbers, and what somebody wrote. */
+  readonly record: {
+    readonly numbersHead: string;
+    readonly noteHead: string;
+    /** Each row of the numbers: what it is, and its value. */
+    readonly rows: readonly (readonly [string, string])[];
+    /** The note, line by line. An empty line is a gap. */
+    readonly note: readonly string[];
+    /** Which line of the note the cursor marks. */
+    readonly marked: number;
+    readonly caption: string;
+  };
+  /** Every stay, and how many of them came back. */
+  readonly stays: {
+    readonly total: number;
+    readonly back: number;
+    readonly each: string;
+    readonly sorted: string;
+  };
+  /** The numbers one note becomes, and the few that are kept. */
+  readonly squeeze: {
+    readonly all: number;
+    readonly kept: number;
+    readonly before: string;
+    readonly after: string;
+  };
+  readonly trees: {
+    readonly numbersHead: string;
+    readonly wordsHead: string;
+    /** About how many trees the model builds. */
+    readonly many: number;
+    readonly caption: string;
+  };
+  /** The patients who came back, and how many of them were found. */
+  readonly found: {
+    readonly total: number;
+    readonly alone: number;
+    readonly both: number;
+    /** The two percentages, written as they are on the page. */
+    readonly fromPercent: number;
+    readonly toPercent: number;
+    readonly aloneLabel: string;
+    readonly bothLabel: string;
+    readonly caption: string;
+  };
+  readonly measures: {
+    readonly rows: readonly Measure[];
+    readonly caption: string;
+  };
+  readonly clues: {
+    readonly names: readonly string[];
+    readonly caption: string;
+  };
+  readonly hospital: { readonly caption: string };
+};
+
+/** Everything the research page says. */
+export type ResearchPage = {
+  /** The one big word, and the browser tab's title. */
+  readonly heading: string;
+  /** For the browser tab and for search results. */
+  readonly description: string;
+  readonly parts: readonly StagePart<ResearchScene>[];
+  readonly drawings: ResearchDrawings;
 };
 
 /* ---- Project pages ---- */

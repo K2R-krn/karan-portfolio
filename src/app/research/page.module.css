@@ -1,0 +1,9 @@
+/* The research page. Everything it is laid out by is the stage's own
+   stylesheet, shared with /work; this is the one thing that is only this
+   page's. */
+
+.page {
+  /* The one big word, "Research", at the foot of the first screen. It is
+     longer than "Work", so it is set smaller: the draft's own size. */
+  --big: min(22.6vw, 62vh);
+}

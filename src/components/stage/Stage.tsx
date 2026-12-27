@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { SceneName } from "@/content";
-import { scenes } from "./scenes";
-import type { Scene } from "./scenes";
 import { ORANGE, clamp, io, mix, poly, seg } from "./paint";
-import type { Pen, Pt, Quad } from "./paint";
-import styles from "./page.module.css";
+import type { Pen, Pt, Quad, Scene } from "./paint";
+import styles from "./stage.module.css";
 
 /**
  * The one orange cursor. It leaves the heading, becomes a part of each
@@ -16,8 +13,11 @@ import styles from "./page.module.css";
  * The canvas sits over the page and is read by nobody: every word it draws
  * is beside it in the page as well. The words themselves are served as
  * plain HTML, so the page reads the same with this turned off.
+ *
+ * The drawings are the page's own: each step carries the name of its
+ * drawing, and the page hands in the set those names are looked up in.
  */
-export default function Stage() {
+export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
   const cvRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -33,9 +33,7 @@ export default function Stage() {
     if (!steps.length) return;
 
     /* Each step's drawing, looked up once by the name the step carries. */
-    const draw: Scene[] = steps.map(
-      (e) => scenes[e.dataset.scene as SceneName],
-    );
+    const draw: Scene[] = steps.map((e) => scenes[e.dataset.scene as string]);
     const carets = steps.map((e) =>
       e.querySelector<HTMLElement>("[data-caret]"),
     );
@@ -57,6 +55,8 @@ export default function Stage() {
     const pen: Pen = {
       c,
       s: { x: 0, y: 0, w: 1, h: 1 },
+      win: { w: 1, h: 1 },
+      pad: 16,
       wide: true,
       mouse: null,
       calm,
@@ -85,7 +85,9 @@ export default function Stage() {
       cv.height = V * d;
       c.setTransform(d, 0, 0, d, 0, 0);
       pen.wide = W >= 900;
+      pen.win = { w: W, h: V };
       const pad = clamp(W * 0.02, 16, 30);
+      pen.pad = pad;
       pen.s = pen.wide
         ? { x: W * 0.52, y: V * 0.13, w: W * 0.48 - pad, h: V * 0.74 }
         : { x: pad, y: 58, w: W - pad * 2, h: V * 0.46 - 58 - 30 };
@@ -209,7 +211,7 @@ export default function Stage() {
       for (const el of carets) if (el) el.style.background = "";
       for (const el of steps) el.classList.remove(styles.on);
     };
-  }, []);
+  }, [scenes]);
 
   return <canvas className={styles.stage} aria-hidden="true" ref={cvRef} />;
 }

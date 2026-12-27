@@ -1,5 +1,5 @@
 import { work } from "@/content";
-import type { SceneName } from "@/content";
+import type { WorkScene } from "@/content";
 import {
   DIM,
   INK,
@@ -8,42 +8,24 @@ import {
   bar,
   box,
   cap,
+  caret,
   clamp,
   dot,
-  globe,
   io,
   line,
   mix,
-  page,
-  phone,
   poly,
-  quadOf,
   rect,
   round,
   seg,
   small,
-  spin,
   text,
-} from "./paint";
-import type { Pen, Pt, Quad } from "./paint";
-
-/**
- * One drawing. It draws itself inside the pen's box and returns the four
- * corners the orange cursor takes, so the cursor is always a part of it.
- *
- * `t` is how far the step has been scrolled, 0 to 1; `now` is the frame's
- * time; `dt` is how long since the last frame.
- */
-export type Scene = (p: Pen, t: number, now: number, dt: number) => Quad;
+} from "@/components/stage/paint";
+import type { Pt, Quad, Scene } from "@/components/stage/paint";
+import { globe, page, phone, spin } from "./paint";
 
 /** Every word in these drawings lives in the content, not here. */
 const words = work.drawings;
-
-/** The two ends of the page: the cursor is simply itself, where it stands. */
-const caret: Scene = (p) => {
-  const el = p.el.querySelector("[data-caret]");
-  return el ? quadOf(el) : box(0, 0, 0, 0);
-};
 
 /** A phone, a browser and a server on one line: mobile, web, backend. */
 const stack: Scene = (p) => {
@@ -451,7 +433,7 @@ const charts: Scene = (p, t, now) => {
 };
 
 /** Every drawing, by name. A step says which one belongs to it. */
-export const scenes: Record<SceneName, Scene> = {
+export const scenes: Record<WorkScene, Scene> = {
   caret,
   stack,
   scanner,
