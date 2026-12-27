@@ -1,0 +1,188 @@
+/* The projects list. Same black, type, spacing and greys as Draft 4 and the
+   project pages. Four rows, meant to fit one laptop screen without scrolling. */
+
+/* ---- How long the shade behind a row takes. Change these. ----
+   Going away takes longer than coming up, so a row you have just left is
+   still dimming while the next one comes up. That overlap is wanted. */
+
+.main {
+  /* Coming up, under the mouse or on Tab. */
+  --shade-in: 500ms;
+  /* Going away again. */
+  --shade-out: 700ms;
+  /* A press on a touch screen, where a tap should feel quick. */
+  --shade-press: 150ms;
+  --shade-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---- The bar at the top, as on a project page ---- */
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px var(--pad);
+  font-weight: 500;
+}
+
+.bar a {
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+/* ---- The page ---- */
+
+.main {
+  padding: clamp(26px, 6vh, 64px) 0 clamp(30px, 6vh, 60px);
+}
+
+/* Small and quiet: the names are the big things here. */
+.title {
+  padding: 0 var(--pad) clamp(20px, 4vh, 44px);
+  font-weight: 500;
+}
+
+.list {
+  padding: 0 var(--pad);
+}
+
+/* ---- One project, one row, one link ---- */
+
+.row {
+  position: relative;
+  /* Keeps the shade below behind this row's own words and nothing else. */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px var(--pad);
+  align-items: end;
+  padding: clamp(14px, 2.4vh, 26px) 0;
+  border-top: 1px solid #2e2e2c;
+  text-decoration: none;
+}
+
+/* The shade behind a row. It reaches past the page's side padding to both
+   edges of the screen, and over the hairline above, so the whole row lights
+   up. It is painted, never laid out, so no word moves.
+   The time set here is the one it takes going away: a rule says how to reach
+   the state it belongs to, and this is the state a row returns to. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: -1px calc(var(--pad) * -1) 0;
+  z-index: -1;
+  background: var(--shade);
+  opacity: 0;
+  transition: opacity var(--shade-out) var(--shade-ease);
+}
+
+/* Coming up is quicker than going away. Leaving halfway through turns the
+   fade around from wherever it has got to, so it never jumps. */
+.row:hover::before,
+.row:focus-visible::before {
+  opacity: 1;
+  transition-duration: var(--shade-in);
+}
+
+.name {
+  font-weight: 500;
+  font-size: clamp(34px, min(5.6vw, 11.5vh), 96px);
+  letter-spacing: -0.057em;
+  line-height: 0.85;
+  white-space: nowrap;
+  margin-left: -0.04em;
+  padding-bottom: 0.12em;
+}
+
+/* The text cursor, in the proportions of #caret in Draft 4. It holds its
+   place in the line always, and only grows, so the name never moves. It does
+   not blink. */
+.name::after {
+  content: "";
+  display: inline-block;
+  width: 0.062em;
+  height: 0.86em;
+  margin-left: 0.075em;
+  vertical-align: -0.13em;
+  transform: scaleY(0);
+  transition: transform 0.3s var(--ease);
+}
+
+.row:hover .name::after,
+.row:focus-visible .name::after {
+  transform: none;
+}
+
+/* Each project's own colour. */
+.orange::after {
+  background: #ff5a1f;
+}
+
+.blue::after {
+  background: #2b3cff;
+}
+
+.pink::after {
+  background: #ffb0d0;
+}
+
+.green::after {
+  background: #c8e66a;
+}
+
+/* ---- What it is, and the one line ---- */
+
+.about {
+  display: grid;
+  gap: 2px;
+  max-width: 30em;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.45;
+  padding-bottom: 0.2em;
+}
+
+.line {
+  margin-top: 8px;
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.45;
+}
+
+/* Where there is no hover, every cursor shows, and the rows stay black:
+   the shade belongs to the press, not to a hover that would stick after a
+   tap. */
+@media (hover: none) {
+  .name::after {
+    transform: none;
+  }
+
+  /* A tap should feel quick, going down and coming back up. */
+  .row::before,
+  .row:hover::before,
+  .row:active::before {
+    transition-duration: var(--shade-press);
+  }
+
+  .row:hover::before {
+    opacity: 0;
+  }
+
+  .row:active::before {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 800px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+  }
+
+  .about {
+    padding-bottom: 0;
+  }
+}

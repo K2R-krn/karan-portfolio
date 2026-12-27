@@ -1,5 +1,5 @@
-import { menu } from "./home";
-import type { Link, ProjectPage, View } from "./types";
+import { menu, projects } from "./home";
+import type { Colour, Link, ProjectPage, ProjectRow, View } from "./types";
 
 /** The same menu, read from another page: every link goes back home. */
 export const menuAway: readonly Link[] = menu.map((item) => ({
@@ -626,3 +626,58 @@ export const projectPages: readonly ProjectPage[] = [
 export function projectPage(slug: string): ProjectPage | undefined {
   return projectPages.find((page) => page.slug === slug);
 }
+
+/* ---- The projects list page, at /projects ---- */
+
+/** The one quiet heading on the list. There is no intro text. */
+export const projectsHeading = "Projects";
+
+/** For the browser tab and for search results. */
+export const projectsDescription =
+  "The projects of Karansinh Rathod: Benchwarden, EdgeRT, Kestrel and KrushiSeva.";
+
+/** The link that leads here from the bottom of every project page. */
+export const allProjects: Link = { label: "All projects", href: "/projects" };
+
+/**
+ * EdgeRT says less on the list than on its own page, on purpose. Every other
+ * project shows the one line already stored for its page.
+ */
+const listLines: Readonly<Record<string, string | undefined>> = {
+  edgert: "Runs neural networks on ARM processors. Written from scratch.",
+};
+
+/**
+ * The very dark shade of each project's colour, behind its row on the list
+ * while it is hovered, focused or pressed. These are the only place the
+ * shades are written down; the four flat colours above are untouched.
+ */
+const rowShades: Readonly<Record<Colour, string>> = {
+  orange: "#2e1006",
+  blue: "#090d38",
+  pink: "#33101f",
+  green: "#1a2409",
+};
+
+/**
+ * One row for each project that has a page, in the fixed order. Name, kind,
+ * colour and label are the ones already stored, so the list can't drift.
+ */
+export const projectRows: readonly ProjectRow[] = projects.flatMap(
+  (project) => {
+    const page = projectPage(project.slug);
+    if (!page) return [];
+    return [
+      {
+        slug: project.slug,
+        name: project.name,
+        kind: project.kind,
+        colour: project.colour,
+        label: page.label,
+        shade: rowShades[project.colour],
+        line: listLines[project.slug] ?? page.oneLine,
+        href: `/projects/${project.slug}`,
+      },
+    ];
+  },
+);

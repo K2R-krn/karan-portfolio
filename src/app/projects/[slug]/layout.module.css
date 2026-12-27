@@ -1,0 +1,17 @@
+/* The way back to the list, under the writing. Styled like the small links
+   in the bar at the top of the page. */
+
+.end {
+  padding: 0 var(--pad) clamp(90px, 16vh, 180px);
+  font-weight: 500;
+}
+
+.end a {
+  display: inline-block;
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+.end a:hover {
+  text-decoration: underline;
+}

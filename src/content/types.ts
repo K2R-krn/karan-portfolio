@@ -184,3 +184,24 @@ export type ProjectPage = {
   readonly simple: readonly Section[];
   readonly inDepth: readonly Section[];
 };
+
+/**
+ * One row on the projects list page: a name, what it is, and one line.
+ * Built from the project and its page, so the words have one source.
+ */
+export type ProjectRow = {
+  readonly slug: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly colour: Colour;
+  /** A status word beside the kind, as on the project's own page. */
+  readonly label: string | null;
+  /**
+   * The very dark shade of the project's colour that lies behind the row
+   * while it is hovered, focused or pressed. Not one of the four flat
+   * colours, which stay as they are.
+   */
+  readonly shade: string;
+  readonly line: string;
+  readonly href: string;
+};
