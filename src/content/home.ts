@@ -83,7 +83,7 @@ export const projects: readonly Project[] = [
     colour: "pink",
     link: "https://github.com/K2R-krn/kestrel",
     scene: {
-      say: "Four cores, many programs. When one crashes, the rest never notice.",
+      say: "Four cores, many programs. When one crashes, the rest keep running.",
       about: {
         text: "Boots, protects memory, and has its own scheduler, system calls and shell.",
         link: { label: "Source", href: "https://github.com/K2R-krn/kestrel" },

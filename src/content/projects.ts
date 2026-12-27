@@ -25,7 +25,8 @@ export function viewHref(slug: string, view: View): string {
     : `/projects/${slug}`;
 }
 
-const shots = "/projects/benchwarden";
+const benchwardenShots = "/projects/benchwarden";
+const kestrelShots = "/projects/kestrel";
 
 export const projectPages: readonly ProjectPage[] = [
   {
@@ -55,7 +56,7 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "picture",
             picture: {
-              src: `${shots}/caught-slowdown.png`,
+              src: `${benchwardenShots}/caught-slowdown.png`,
               width: 1172,
               height: 868,
               alt: "A Benchwarden page for one EdgeRT benchmark. The heading reads plus 245.07 percent data_writes, with the count going from 28,694 to 99,014 between two commits. Below it the agent's hypothesis names the commit that staged each packed panel in a local buffer, and quotes six lines of src/kernels/gemm.cpp as its evidence.",
@@ -102,7 +103,7 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "picture",
             picture: {
-              src: `${shots}/detection-chart.png`,
+              src: `${benchwardenShots}/detection-chart.png`,
               width: 1036,
               height: 769,
               alt: "A line chart of data_writes over 31 commits of one int8 benchmark. The line runs flat, then steps up three times, with a marked commit at each step. A table below lists the three flagged commits, up 245.07, 46.99 and 15.98 percent, all confirmed.",
@@ -131,7 +132,7 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "picture",
             picture: {
-              src: `${shots}/pr-comment.png`,
+              src: `${benchwardenShots}/pr-comment.png`,
               width: 637,
               height: 771,
               alt: "A GitHub pull request comment from Benchwarden, headed confirmed performance regression. One table lists four confirmed regressions on the same benchmark, from 3.2 to 5.8 percent. A second table lists two wall-time results, up 3.5 and 3.4 percent, awaiting a confirmation run.",
@@ -329,6 +330,139 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "text",
             text: "Write that step in NEON and beat ONNX Runtime on one thread too. After that, extend EdgeRT to run small language models.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "kestrel",
+    oneLine:
+      "Four cores, many programs. When one crashes, the rest keep running.",
+    tools: "C, AArch64 assembly, QEMU, SMP, virtual memory",
+    source: { label: "Source", href: "https://github.com/K2R-krn/kestrel" },
+    description:
+      "Four cores, many programs. When one crashes, the rest keep running. An operating system kernel for ARM64, written in C and assembly by Karansinh Rathod.",
+    simple: [
+      {
+        heading: null,
+        blocks: [
+          {
+            kind: "text",
+            text: "A kernel is the part of an operating system that shares the computer between programs and keeps them from harming each other. Kestrel is one I wrote in C and assembly for ARM processors.",
+          },
+          {
+            kind: "text",
+            text: "If a program tries to touch memory it doesn't own, Kestrel stops that program and says why. Everything else keeps running.",
+          },
+          {
+            kind: "text",
+            text: "It runs four processor cores in an emulator, and has its own command line.",
+          },
+          {
+            kind: "picture",
+            picture: {
+              src: `${kestrelShots}/crash-isolated.png`,
+              width: 1298,
+              height: 801,
+              alt: "Terminal running Kestrel on four cores. The kernel kills a program called crash for reading address 0, and the process list after it still shows two spin programs running.",
+              caption:
+                "I made one program read address zero. Kestrel stopped it and gave the reason. The two programs in the background kept running, and the shell took the next command.",
+            },
+          },
+        ],
+      },
+    ],
+    inDepth: [
+      {
+        heading: "Why I built it",
+        blocks: [
+          {
+            kind: "text",
+            text: "I wanted to understand what happens underneath every program I write.",
+          },
+        ],
+      },
+      {
+        heading: "How it works",
+        blocks: [
+          {
+            kind: "steps",
+            steps: [
+              "Boot: the first core sets up memory protection, interrupts and a timer",
+              "Wake: it starts the other three cores",
+              "Load: the first program is read from an ELF file into its own address space",
+              "Schedule: a 100 Hz timer on each core lets the kernel switch programs",
+              "Serve: programs ask for help through 18 system calls",
+              "Interact: a shell runs programs, including in the background",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "One crash, start to finish",
+        blocks: [
+          {
+            kind: "text",
+            text: "A program reads address zero. The processor stops it and jumps into the kernel, which prints the reason and address, then ends that program. Its parent gets exit status \u22121 and frees its memory. The shell is ready for the next command.",
+          },
+        ],
+      },
+      {
+        heading: "The hardest part: more than one core",
+        blocks: [
+          {
+            kind: "text",
+            text: "When a program exits, its parent on another core can free its page tables while the first core is still using them. Kestrel switches that core to the kernel's own table before releasing the lock, so this can't happen. New cores also turn on their MMU before touching any lock, because ARM only guarantees the atomic instructions locks need on normal, cacheable memory.",
+          },
+        ],
+      },
+      {
+        heading: "Results",
+        blocks: [
+          {
+            kind: "table",
+            table: {
+              head: ["Test", "Result"],
+              rows: [
+                ["Tests passed", "13 of 13, on 1, 2 and 4 cores"],
+                ["Illegal actions stopped", "9 of 9"],
+                ["Memory leaked by the test suite", "0 KB"],
+                ["Work done by four cores against one", "3.61\u00d7"],
+                ["Kernel size", "About 2,600 lines"],
+              ],
+            },
+          },
+          {
+            kind: "note",
+            text: "Measured in QEMU, an emulator, on my Mac. Lines include headers and comments.",
+          },
+        ],
+      },
+      {
+        heading: "What it builds on",
+        blocks: [
+          {
+            kind: "text",
+            text: "The process and sleep/wakeup design follows MIT's teaching kernel, xv6. The ARM64 parts, such as boot, memory, interrupts and starting cores, were written for Kestrel.",
+          },
+        ],
+      },
+      {
+        heading: "Limits",
+        blocks: [
+          {
+            kind: "text",
+            text: "It has only run in QEMU. It has no disk, file system or network, and a fault inside the kernel itself stops everything. All cores share one list of programs, and the search favours older ones.",
+          },
+        ],
+      },
+      {
+        heading: "Next",
+        blocks: [
+          {
+            kind: "text",
+            text: "Run EdgeRT on it, so a neural network runs with no Linux underneath. Then copy-on-write fork, a run queue for each core, and a Raspberry Pi port.",
           },
         ],
       },
