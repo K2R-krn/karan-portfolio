@@ -11,7 +11,7 @@ import {
   viewHref,
   views,
 } from "@/content";
-import type { Block, Picture, Section } from "@/content";
+import type { Block, Chart, Picture, Section } from "@/content";
 import styles from "./page.module.css";
 
 type Props = {
@@ -150,9 +150,46 @@ function Piece({ block }: { block: Block }) {
           </tbody>
         </table>
       );
+    case "chart":
+      return <Graph chart={block.chart} />;
     case "picture":
       return <Shot picture={block.picture} />;
   }
+}
+
+/**
+ * A bar chart, drawn here, not an image. Every bar starts at zero and is as
+ * long as its share of the largest number, so the groups share one scale.
+ * The bars themselves are hidden from a screen reader: every number and name
+ * is written out beside them, so the chart reads as a short list either way.
+ */
+function Graph({ chart }: { chart: Chart }) {
+  const top = Math.max(
+    ...chart.groups.flatMap((group) => group.bars.map((bar) => Number(bar.value))),
+  );
+  return (
+    <figure className={styles.chart}>
+      <figcaption>{chart.title}</figcaption>
+      {chart.groups.map((group) => (
+        <div key={group.label} className={styles.group}>
+          <p className={`dim ${styles.threads}`}>{group.label}</p>
+          <ul>
+            {group.bars.map((bar) => (
+              <li key={bar.engine}>
+                <span>{bar.engine}</span>
+                <span className={styles.value}>{bar.value}</span>
+                <span
+                  aria-hidden="true"
+                  className={bar.mine ? `${styles.bar} ${styles.mine}` : styles.bar}
+                  style={{ width: `${(Number(bar.value) / top) * 100}%` }}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </figure>
+  );
 }
 
 /**

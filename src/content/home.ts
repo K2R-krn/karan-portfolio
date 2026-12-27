@@ -70,7 +70,7 @@ export const projects: readonly Project[] = [
       tools: "C++20, ARM NEON, ONNX, CMake, Python",
       result:
         "5.26 ms per image on four threads. The model shrinks from 14.2 to 3.9 MB.",
-      note: "The bars compare MobileNetV2 speed on ten threads, Apple M5. On one thread it still loses by about 1.3\u00d7.",
+      note: "The bars compare MobileNetV2 speed on ten threads, Apple M5: EdgeRT in int8, ONNX Runtime in fp32. On one thread it still loses by about 1.3\u00d7.",
       caption: null,
       lanes: { mine: "EdgeRT 1.42\u00d7", other: "ONNX Runtime 1\u00d7" },
       ledger: null,

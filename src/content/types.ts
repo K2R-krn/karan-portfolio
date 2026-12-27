@@ -104,6 +104,27 @@ export type Table = {
   readonly rows: readonly (readonly string[])[];
 };
 
+/** One bar: one engine's number inside one group. */
+export type Bar = {
+  readonly engine: string;
+  /** The number exactly as it is written on the page. The bar length reads it. */
+  readonly value: string;
+  /** True for my own engine. Its bar is blue; the others are grey. */
+  readonly mine: boolean;
+};
+
+/** The bars that stand together, under one label. */
+export type Group = {
+  readonly label: string;
+  readonly bars: readonly Bar[];
+};
+
+/** A bar chart, drawn in the page. Every bar starts at zero. */
+export type Chart = {
+  readonly title: string;
+  readonly groups: readonly Group[];
+};
+
 /**
  * One piece of a section. A section can hold any number of these, in any
  * order, so a page can be three sentences or ten sections.
@@ -114,6 +135,7 @@ export type Block =
   | { readonly kind: "note"; readonly text: string }
   | { readonly kind: "steps"; readonly steps: readonly string[] }
   | { readonly kind: "table"; readonly table: Table }
+  | { readonly kind: "chart"; readonly chart: Chart }
   | { readonly kind: "picture"; readonly picture: Picture };
 
 /** A part of a page. The heading is null where the writing runs on. */

@@ -186,6 +186,154 @@ export const projectPages: readonly ProjectPage[] = [
       },
     ],
   },
+  {
+    slug: "edgert",
+    oneLine:
+      "Runs neural networks on ARM processors. With ten threads, faster than ONNX Runtime.",
+    tools: "C++20, ARM NEON, int8 quantization, ONNX, CMake, Python",
+    source: { label: "Source", href: "https://github.com/K2R-krn/EdgeRT" },
+    description:
+      "Runs neural networks on ARM processors. With ten threads, faster than ONNX Runtime. A neural network engine in C++ by Karansinh Rathod.",
+    simple: [
+      {
+        heading: null,
+        blocks: [
+          {
+            kind: "text",
+            text: "Your phone can recognise what's in a photo without the internet. That takes millions of small calculations, and an engine that does them quickly.",
+          },
+          {
+            kind: "text",
+            text: "EdgeRT is an engine like that, which I wrote from scratch in C++. On my Mac, with ten threads and compact 8-bit numbers, it ran a standard image network 1.42 times faster than ONNX Runtime, a widely used engine, at full precision. The 8-bit version also shrinks the model from 14.2 to 3.9 MB.",
+          },
+        ],
+      },
+    ],
+    inDepth: [
+      {
+        heading: "Why I built it",
+        blocks: [
+          {
+            kind: "text",
+            text: "I had trained models in Python, including a published one, BERTBoost, but had never seen what happens below PyTorch. I built EdgeRT to learn how a model actually runs on an ARM processor.",
+          },
+        ],
+      },
+      {
+        heading: "How it works",
+        blocks: [
+          {
+            kind: "steps",
+            steps: [
+              "Convert: a Python tool turns an ONNX model into my own format",
+              "Load: the file is memory-mapped, so weights are used in place",
+              "Optimise: 152 nodes become 65",
+              "Quantize: weights and activations go from 32-bit floats to 8-bit integers",
+              "Plan: every intermediate result gets a place in one block of memory",
+              "Run: hand-written ARM NEON kernels on a thread pool",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Making matrix multiply 30 times faster",
+        blocks: [
+          {
+            kind: "text",
+            text: "On 256\u00d7256 matrices, a plain triple loop reached 3.4 GFLOP/s. I packed the data so the processor reads it in order, kept an 8\u00d78 tile of results in registers, and wrote the inner loop in NEON. That reached 101 GFLOP/s on one thread and 286 on four, about 85 times the start. The int8 version reaches 254 GOP/s on one thread.",
+          },
+        ],
+      },
+      {
+        heading: "Using as little memory as possible",
+        blocks: [
+          {
+            kind: "text",
+            text: "Giving every intermediate result its own buffer takes 26.9 MiB. My planner reuses space once a result is no longer needed, and gets it to 5.7 MiB. That is the minimum possible when the steps run in this order.",
+          },
+        ],
+      },
+      {
+        heading: "The hardest part: hidden allocations",
+        blocks: [
+          {
+            kind: "text",
+            text: "Each run was quietly making 37 heap allocations, from `std::function` and small vectors created on every call. I replaced them with a two-pointer task reference, fixed-size tables and per-thread buffers. After a warm-up run it now makes 3, all for the returned result, and a test fails if that grows.",
+          },
+        ],
+      },
+      {
+        heading: "Results",
+        blocks: [
+          {
+            kind: "table",
+            table: {
+              head: ["Test", "Result"],
+              rows: [
+                ["Speed against ONNX Runtime, ten threads", "1.42\u00d7"],
+                ["Best time per image, four threads", "5.26 ms"],
+                ["Model size", "14.2 \u2192 3.9 MB"],
+                ["Memory for intermediate results", "26.9 \u2192 5.7 MiB"],
+                ["Digit accuracy, before and after int8", "96.2% \u2192 96.4%"],
+                ["Automated tests", "50"],
+              ],
+            },
+          },
+          {
+            kind: "note",
+            text: "Speed, size and memory are for MobileNetV2 on an Apple M5. Speed compares EdgeRT in int8 with ONNX Runtime in fp32. Memory is for the fp32 version. Accuracy is from a smaller digit-reading network, on 450 images.",
+          },
+          {
+            kind: "chart",
+            chart: {
+              title: "Time per image, in milliseconds. Lower is better.",
+              groups: [
+                {
+                  label: "1 thread",
+                  bars: [
+                    { engine: "ONNX Runtime, fp32", value: "9.63", mine: false },
+                    { engine: "EdgeRT, int8", value: "12.51", mine: true },
+                  ],
+                },
+                {
+                  label: "4 threads",
+                  bars: [
+                    { engine: "ONNX Runtime, fp32", value: "6.50", mine: false },
+                    { engine: "EdgeRT, int8", value: "5.26", mine: true },
+                  ],
+                },
+                {
+                  label: "10 threads",
+                  bars: [
+                    { engine: "ONNX Runtime, fp32", value: "8.25", mine: false },
+                    { engine: "EdgeRT, int8", value: "5.81", mine: true },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        heading: "Where it still loses",
+        blocks: [
+          {
+            kind: "text",
+            text: "On one thread, EdgeRT is about 1.3 times slower. One step, the depthwise convolution, takes 60% of the time and has no hand-written NEON yet.",
+          },
+        ],
+      },
+      {
+        heading: "Next",
+        blocks: [
+          {
+            kind: "text",
+            text: "Write that step in NEON and beat ONNX Runtime on one thread too. After that, extend EdgeRT to run small language models.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** Undefined for any address that is not a project page. */
