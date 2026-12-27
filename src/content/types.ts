@@ -203,5 +203,11 @@ export type ProjectRow = {
    */
   readonly shade: string;
   readonly line: string;
+  /** One more fact. It shows only while the row is open. */
+  readonly detail: string | null;
+  /** A short tools list. It shows only while the row is open. */
+  readonly tools: string | null;
+  /** The project's code, where there is a public repository. */
+  readonly source: Link | null;
   readonly href: string;
 };

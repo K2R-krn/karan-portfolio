@@ -13,6 +13,23 @@
   /* A press on a touch screen, where a tap should feel quick. */
   --shade-press: 150ms;
   --shade-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- The row that opens under the pointer. Change these too. ----
+     Only on a screen with a pointer, wide and tall enough for it. */
+
+  /* How many rows share the screen. */
+  --rows: 4;
+  /* The open row's height, against 1 for each of the others. */
+  --row-open: 1.8;
+  /* The open row's name, and the three that stand back. */
+  --name-open: 1.1;
+  --name-small: 0.85;
+  /* The row, its name and the details opening: all one movement. */
+  --open-time: 500ms;
+  /* The details come up just after the row starts, and go at once. */
+  --detail-in: 300ms;
+  --detail-wait: 180ms;
+  --detail-out: 120ms;
 }
 
 /* ---- The bar at the top, as on a project page ---- */
@@ -62,7 +79,6 @@
   align-items: end;
   padding: clamp(14px, 2.4vh, 26px) 0;
   border-top: 1px solid #2e2e2c;
-  text-decoration: none;
 }
 
 /* The shade behind a row. It reaches past the page's side padding to both
@@ -83,10 +99,12 @@
 /* Coming up is quicker than going away. Leaving halfway through turns the
    fade around from wherever it has got to, so it never jumps. */
 .row:hover::before,
-.row:focus-visible::before {
+.row:has(a:focus-visible)::before {
   opacity: 1;
   transition-duration: var(--shade-in);
 }
+
+/* ---- The name, and the link under the whole row ---- */
 
 .name {
   font-weight: 500;
@@ -98,10 +116,29 @@
   padding-bottom: 0.12em;
 }
 
+.open {
+  text-decoration: none;
+}
+
+/* The name is the row's link: this covers the row, so a click anywhere in it
+   opens the project. Source lifts itself above this. */
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.word {
+  display: inline-block;
+  /* The name grows and shrinks from its left edge, where it starts, and from
+     its foot, so the row's bottom line stays where it is. */
+  transform-origin: left bottom;
+}
+
 /* The text cursor, in the proportions of #caret in Draft 4. It holds its
-   place in the line always, and only grows, so the name never moves. It does
-   not blink. */
-.name::after {
+   place in the line always, and only grows, so the name never moves. It sits
+   inside the name, so it takes the name's size with it. It does not blink. */
+.word::after {
   content: "";
   display: inline-block;
   width: 0.062em;
@@ -112,8 +149,8 @@
   transition: transform 0.3s var(--ease);
 }
 
-.row:hover .name::after,
-.row:focus-visible .name::after {
+.row:hover .word::after,
+.row:has(a:focus-visible) .word::after {
   transform: none;
 }
 
@@ -151,11 +188,17 @@
   line-height: 1.45;
 }
 
+/* The details belong to the open row, which only exists where there is a
+   pointer and room for it. Everywhere else they are not there at all. */
+.details {
+  display: none;
+}
+
 /* Where there is no hover, every cursor shows, and the rows stay black:
    the shade belongs to the press, not to a hover that would stick after a
    tap. */
 @media (hover: none) {
-  .name::after {
+  .word::after {
     transform: none;
   }
 
@@ -184,5 +227,190 @@
 
   .about {
     padding-bottom: 0;
+  }
+}
+
+/* ---- The row that opens ----
+   Only where there is a pointer to open it with, and room for the open row
+   to grow into. Below this, the page is the plain list above.
+   The size is measured, not chosen: every row has to hold its words with all
+   four on one screen, and the longest open row needs this much. See the note
+   in the summary for 3F-3. */
+
+@media (hover: hover) and (min-width: 1152px) and (min-height: 720px) {
+  /* One screen, exactly: the list takes whatever the bar and the heading
+     leave, and the four rows share it. Nothing here ever scrolls. */
+  .page {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(16px, 3vh, 44px);
+    padding-bottom: clamp(16px, 2.8vh, 40px);
+  }
+
+  .title {
+    padding-bottom: clamp(12px, 2.2vh, 30px);
+  }
+
+  .list {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* At rest the four rows are equal. The open one takes --row-open against 1
+     for each of the others, and the shares always add up to the whole list,
+     so its height never changes: every edge of the open row moves away from
+     the pointer and never back over it. The heights are shares of the list
+     itself, not of the space left over, so the open row really is 1.8 times
+     each of the others, padding and hairline included. */
+  .row {
+    height: calc(100% / var(--rows));
+    padding: clamp(8px, 1.4vh, 20px) 0;
+    transition: height var(--open-time) var(--shade-ease);
+  }
+
+  /* One screen has to hold all four rows, so from here the writing follows
+     whichever way the screen is shorter of: on a wide, shallow window it
+     stays the size it is on a smaller one instead of growing out of the
+     room there is. */
+  .about {
+    max-width: 42em;
+    padding-bottom: 0;
+    font-size: clamp(15px, min(1.1vw, 2.1vh), 17px);
+  }
+
+  .line {
+    font-size: clamp(17px, min(1.25vw, 2.4vh), 19px);
+  }
+
+  /* While a row is open, the other three stand back and give up the height
+     it takes. The second line of each pair is the keyboard's, and it is
+     switched off whenever the pointer is on a row, so the pointer always
+     wins and only one row is ever open.
+     Each of these says "every row but the open one" rather than "every row",
+     so the rules below never have to outrank them: a build that folds a
+     selector list into :is() changes what outranks what, and this does not
+     depend on it. */
+  .list:has(.row:hover) .row:not(:hover),
+  .list:not(:has(.row:hover)):has(a:focus-visible)
+    .row:not(:has(a:focus-visible)) {
+    height: calc(100% / (var(--row-open) + var(--rows) - 1));
+  }
+
+  .list:has(.row:hover) .row:not(:hover) .word,
+  .list:not(:has(.row:hover)):has(a:focus-visible)
+    .row:not(:has(a:focus-visible)) .word {
+    transform: scale(var(--name-small));
+  }
+
+  /* A row the pointer is not on keeps neither the shade nor the cursor, even
+     where the keyboard left its focus behind. */
+  .list:has(.row:hover) .row:not(:hover)::before {
+    opacity: 0;
+    transition-duration: var(--shade-out);
+  }
+
+  .list:has(.row:hover) .row:not(:hover) .word::after {
+    transform: scaleY(0);
+  }
+
+  /* The open row. */
+  .list:has(.row:hover) .row:hover,
+  .list:not(:has(.row:hover)) .row:has(a:focus-visible) {
+    height: calc(
+      100% * var(--row-open) / (var(--row-open) + var(--rows) - 1)
+    );
+  }
+
+  .list:has(.row:hover) .row:hover .word,
+  .list:not(:has(.row:hover)) .row:has(a:focus-visible) .word {
+    transform: scale(var(--name-open));
+  }
+
+  .word {
+    transition: transform var(--open-time) var(--shade-ease);
+  }
+
+  /* ---- The few details, under the line ---- */
+
+  /* Shut, this is a grid row of no height at all, so it takes no space and
+     the words above it stay where they are. Open, it is exactly as tall as
+     what is inside it, and it gets there over the same time as the row. */
+  .details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--open-time) var(--shade-ease);
+  }
+
+  .inner {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    gap: 4px;
+    font-size: clamp(14px, min(1.05vw, 2vh), 16px);
+    line-height: 1.45;
+    opacity: 0;
+    /* Hidden to the pointer and to Tab as well as to the eye, so a shut
+       row's Source link cannot be reached or clicked. */
+    visibility: hidden;
+    transition:
+      opacity var(--detail-out) var(--shade-ease),
+      visibility 0s linear var(--detail-out);
+  }
+
+  /* The space above the details belongs inside the clipped part, or a shut
+     row would keep it and stand that much taller for nothing. */
+  .inner > :first-child {
+    margin-top: 10px;
+  }
+
+  .list:has(.row:hover) .row:hover .details,
+  .list:not(:has(.row:hover)) .row:has(a:focus-visible) .details {
+    grid-template-rows: 1fr;
+  }
+
+  .list:has(.row:hover) .row:hover .inner,
+  .list:not(:has(.row:hover)) .row:has(a:focus-visible) .inner {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--detail-in) var(--shade-ease) var(--detail-wait),
+      visibility 0s;
+  }
+
+  /* Read more, then Source, as on the home page. The room underneath is for
+     the focus outline, which the shut row's clipping would otherwise cut. */
+  .links {
+    padding-bottom: 14px;
+    color: var(--ink);
+  }
+
+  .cue,
+  .source {
+    display: inline-block;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+
+  /* The cue reads like the link it stands for, but it is only something to
+     look at: the row itself is the link. */
+  .cue {
+    margin-right: 0.55em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* The only other link in the row, and the only one above the name's. */
+  .source {
+    position: relative;
+    z-index: 1;
   }
 }

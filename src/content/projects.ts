@@ -648,6 +648,34 @@ const listLines: Readonly<Record<string, string | undefined>> = {
 };
 
 /**
+ * The one extra sentence a row shows when it opens. Each is written here,
+ * for the list; the project's own page says more.
+ */
+const listDetails: Readonly<Record<string, string | undefined>> = {
+  benchwarden: "In tests, it caught 13 of 15 slowdowns I planted.",
+  edgert:
+    "One hand-written routine runs about 30 times faster than the plain version.",
+  kestrel:
+    "It stopped all 9 illegal actions in its tests, running in an emulator.",
+  krushiseva:
+    "Sales, purchases, payments and daily cash close work today. The web app comes next.",
+};
+
+/** The short tools list a row shows when it opens. */
+const listTools: Readonly<Record<string, string | undefined>> = {
+  benchwarden: "C++, Callgrind, TypeScript, Next.js",
+  edgert: "C++20, ARM NEON, ONNX",
+  kestrel: "C, AArch64 assembly, QEMU",
+  krushiseva: "Node.js, TypeScript, PostgreSQL",
+};
+
+/**
+ * The cue at the end of an open row. The row itself is the link, so this is
+ * only something to look at: a screen reader never reaches it.
+ */
+export const readMore = "Read more";
+
+/**
  * The very dark shade of each project's colour, behind its row on the list
  * while it is hovered, focused or pressed. These are the only place the
  * shades are written down; the four flat colours above are untouched.
@@ -676,6 +704,9 @@ export const projectRows: readonly ProjectRow[] = projects.flatMap(
         label: page.label,
         shade: rowShades[project.colour],
         line: listLines[project.slug] ?? page.oneLine,
+        detail: listDetails[project.slug] ?? null,
+        tools: listTools[project.slug] ?? null,
+        source: page.source,
         href: `/projects/${project.slug}`,
       },
     ];
