@@ -77,6 +77,10 @@ export type Contact = {
 export type Before = {
   readonly heading: readonly string[];
   readonly roles: readonly Role[];
+  /** The small link to the work page, under the heading. */
+  readonly more: Link;
+  /** What a screen reader hears in place of that link's short words. */
+  readonly moreName: string;
 };
 
 export type Hero = {
@@ -87,6 +91,46 @@ export type Hero = {
   readonly hint: string;
   /** Under the name, while a visitor's own word is up there. */
   readonly hintTyping: string;
+};
+
+/* ---- The work page ---- */
+
+/**
+ * One piece of a job. Backticks in `text` mark a word of code, as on the
+ * project pages.
+ */
+export type WorkBlock =
+  | { readonly kind: "text"; readonly text: string }
+  | { readonly kind: "note"; readonly text: string }
+  | { readonly kind: "list"; readonly items: readonly string[] };
+
+/**
+ * A part of a job. The label is the small heading above it, and is null
+ * where the writing runs straight on from the opening line.
+ */
+export type WorkPart = {
+  readonly label: string | null;
+  readonly blocks: readonly WorkBlock[];
+};
+
+/** One job: the name, what it was, when, and everything it says. */
+export type Job = {
+  readonly name: string;
+  readonly role: string;
+  readonly dates: string;
+  /** The one bold line under the dates. */
+  readonly opening: string;
+  readonly parts: readonly WorkPart[];
+};
+
+/** Everything the work page says. */
+export type WorkPage = {
+  readonly heading: string;
+  /** For the browser tab and for search results. */
+  readonly description: string;
+  readonly jobs: readonly Job[];
+  /** The small line after the three jobs. */
+  readonly closing: Line;
 };
 
 /* ---- Project pages ---- */

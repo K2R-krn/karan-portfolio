@@ -138,8 +138,8 @@ export const before: Before = {
   roles: [
     {
       name: "NextWave AI",
-      title: "Software Engineer, 2025\u201326",
-      lead: "Four production apps for Android and iOS from one Kotlin codebase, after starting out on the web side.",
+      title: "Software Engineer and Team Representative, 2025\u201326",
+      lead: "Backend, web and mobile work on products with real users, including several Android and iOS apps built in Kotlin.",
       note: {
         text: "Document scanning with OpenCV, payments with Stripe, Unity inside a native app.",
         link: null,
@@ -160,19 +160,21 @@ export const before: Before = {
     {
       name: "0to16",
       title: "Software and Product Intern, 2024\u201325",
-      lead: "Led three developers to a first product, and sat in on the calls that decided what it should be.",
+      lead: "Led three developers to the first version of a child development app, and helped decide what it should be.",
       note: { text: "React and Node.js.", link: null },
     },
     {
       name: "Gott Data",
       title: "Software Engineer Intern, 2024",
-      lead: "Decided who gets to see which chart, for a data company in Reykjav\u00edk.",
+      lead: "Decided who gets to see which chart, for more than 50 users of a data product in Reykjav\u00edk.",
       note: {
         text: "Access control and secure embedding in Next.js and Firebase.",
         link: null,
       },
     },
   ],
+  more: { label: "Read more", href: "/work" },
+  moreName: "Read more about my work",
 };
 
 export const contact: Contact = {

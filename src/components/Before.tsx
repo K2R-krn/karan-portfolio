@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { before } from "@/content";
 import styles from "./Before.module.css";
@@ -35,14 +36,23 @@ export default function Before() {
   return (
     <section className={styles.before} id="before" ref={sectionRef}>
       <div className={styles.in}>
-        <p className="say">
-          {before.heading.map((line, i) => (
-            <span key={line}>
-              {i > 0 && <br />}
-              {line}
-            </span>
-          ))}
-        </p>
+        {/* The heading and its one link count as a single row, so the
+            screen still holds the names at the foot of it. */}
+        <div>
+          <p className="say">
+            {before.heading.map((line, i) => (
+              <span key={line}>
+                {i > 0 && <br />}
+                {line}
+              </span>
+            ))}
+          </p>
+          <p className={styles.more}>
+            <Link href={before.more.href} aria-label={before.moreName}>
+              {before.more.label}
+            </Link>
+          </p>
+        </div>
         <div className={styles.pair}>
           <ul className={styles.names}>
             {before.roles.map((role, i) => (

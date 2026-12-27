@@ -122,3 +122,34 @@
     font-size: 17px;
   }
 }
+
+/* The one small link out of this section, under the heading. It reads like
+   the "Read more" in a project scene: ink on the light panel, with padding
+   that only makes it easier to tap and a matching negative margin so the
+   line stays where it was. */
+.more {
+  margin-top: clamp(10px, 1.6vh, 20px);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.more a {
+  display: inline-block;
+  padding: 8px 0;
+  margin: -8px 0;
+}
+
+/* On a short screen this panel is already as full as it goes. There the
+   link gives back the space between the heading and the names, which
+   space-between is holding open only because the panel has run out, so
+   nothing the link adds pushes a name off the foot of the screen. */
+@media (max-width: 800px) and (max-height: 720px) {
+  .in {
+    gap: 0;
+  }
+
+  .more {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+}
