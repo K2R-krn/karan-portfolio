@@ -7,6 +7,9 @@
   /* The draft sets this page a little larger than the rest of the site. */
   font-size: 18px;
   line-height: 1.45;
+  /* How far down the window a held heading comes to rest: clear of the bar
+     and of the gradient behind it, which would otherwise dim its top. */
+  --hold: 80px;
 }
 
 /* ---- The bar at the top ---- */
@@ -102,7 +105,8 @@
   white-space: nowrap;
 }
 
-.step h2 {
+.step h2,
+.head h2 {
   font-weight: 500;
   font-size: clamp(50px, 7.6vw, 128px);
   letter-spacing: -0.057em;
@@ -172,6 +176,44 @@
   max-width: 33em;
 }
 
+/* ---- The heading a run of steps is held under ---- */
+
+/* The heading rests below the bar while the steps of its run go up behind
+   it, and the foot of the run is what lets it go: the step that follows
+   the run pushes it away, and the two leave together. */
+.head {
+  position: sticky;
+  top: var(--hold);
+  z-index: 3;
+  /* As wide as the words, so it never reaches the drawing. */
+  width: min(43vw, 660px);
+  /* The gap down to the first line, as it was inside the step. */
+  padding-bottom: clamp(26px, 5vh, 48px);
+}
+
+/* Black behind it, so the words going up disappear instead of showing
+   through. It reaches up into the bar's own gradient and fades out at its
+   foot, where the words go under it. */
+.head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30px 0 0;
+  background: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+
+/* A short, wide window: a smaller heading, so the longest step still has
+   room to be read under it. */
+@media (min-width: 900px) and (max-height: 719px) {
+  .head h2 {
+    font-size: clamp(40px, 4.6vw, 72px);
+  }
+
+  .head {
+    padding-bottom: clamp(18px, 3vh, 30px);
+  }
+}
+
 @media (max-width: 899px) {
   .page {
     font-size: 17px;
@@ -188,8 +230,36 @@
     padding-bottom: 34vh;
   }
 
-  .step h2 {
+  .step h2,
+  .head h2 {
     font-size: clamp(48px, 14vw, 110px);
+  }
+
+  /* The drawing fills the top of the window here, so only the name is
+     held, just under it. The role and the dates go up as usual. With no
+     box of its own the name is held by the run, as the block was. */
+  .head {
+    display: contents;
+  }
+
+  .head h2 {
+    position: sticky;
+    top: calc(46vh + 12px);
+    top: calc(46dvh + 12px);
+    z-index: 3;
+  }
+
+  .head h2::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -16px 0 -22px;
+    background: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+
+  /* The gap the held block's foot gave on a wider screen. */
+  .held .role {
+    margin-bottom: clamp(26px, 5vh, 48px);
   }
 
   .last {

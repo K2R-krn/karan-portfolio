@@ -40,6 +40,15 @@ export default function Stage() {
       e.querySelector<HTMLElement>("[data-caret]"),
     );
 
+    /* A step can begin where an outer block begins. The heading that used
+       to be the top of a step is held above it now, so the step reaches up
+       to the held block and its drawing still starts when that arrives. */
+    const tops = steps.map((e) =>
+      e.dataset.top === "held"
+        ? (e.closest<HTMLElement>("[data-held]") ?? e)
+        : e,
+    );
+
     const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     let live = true;
     let W = 1;
@@ -100,7 +109,12 @@ export default function Stage() {
 
       /* The step the line across the screen is on is the one in hand. */
       const L = pen.wide ? V * 0.62 : V * 0.74;
-      const R = steps.map((e) => e.getBoundingClientRect());
+      const R = steps.map((e, j) => {
+        const r = e.getBoundingClientRect();
+        if (tops[j] === e) return { top: r.top, height: r.height };
+        const top = tops[j].getBoundingClientRect().top;
+        return { top, height: r.bottom - top };
+      });
       let i = 0;
       R.forEach((r, j) => {
         if (r.top <= L) i = j;

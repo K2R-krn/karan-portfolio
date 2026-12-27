@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fullName, menuAway, work } from "@/content";
-import type { WorkBlock, WorkStep } from "@/content";
+import type { WorkBlock, WorkHold, WorkStep } from "@/content";
 import Stage from "./Stage";
 import styles from "./page.module.css";
 
@@ -31,19 +31,49 @@ export default function WorkPage() {
       </nav>
 
       <main className={styles.main}>
-        {work.steps.map((step, i) => (
-          <Step key={i} step={step} />
-        ))}
+        {work.parts.map((part, i) =>
+          "head" in part ? (
+            <Hold key={i} hold={part} />
+          ) : (
+            <Step key={i} step={part} />
+          ),
+        )}
       </main>
     </div>
   );
 }
 
-function Step({ step }: { step: WorkStep }) {
+/**
+ * A run of steps under one heading. The heading is held at the top of the
+ * window by position: sticky until this block ends, so every step but the
+ * last of the run passes under it. The first step's drawing has to start
+ * when the heading arrives, as it did when the heading was part of it, so
+ * that step is marked to be measured from the top of this block.
+ */
+function Hold({ hold }: { hold: WorkHold }) {
+  return (
+    <div className={styles.held} data-held="">
+      <div className={styles.head}>
+        {hold.head.map((block, i) => (
+          <Piece key={i} block={block} caret={false} />
+        ))}
+      </div>
+      {hold.steps.map((step, i) => (
+        <Step key={i} step={step} top={i === 0 ? "held" : undefined} />
+      ))}
+    </div>
+  );
+}
+
+function Step({ step, top }: { step: WorkStep; top?: string }) {
   const place = step.place === "first" ? styles.first : step.place === "last" ? styles.last : "";
   const tail = step.blocks.length - 1;
   return (
-    <section className={`${styles.step} ${place}`} data-scene={step.scene}>
+    <section
+      className={`${styles.step} ${place}`}
+      data-scene={step.scene}
+      data-top={top}
+    >
       {step.blocks.map((block, i) => (
         <Piece key={i} block={block} caret={step.caret && i === tail} />
       ))}

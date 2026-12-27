@@ -1,4 +1,4 @@
-import type { Drawings, WorkPage, WorkStep } from "./types";
+import type { Drawings, WorkPage, WorkPart } from "./types";
 
 /** For the browser tab and for search results. */
 const workDescription =
@@ -8,7 +8,7 @@ const workDescription =
  * The page, one screen at a time. Each step names the drawing that belongs
  * beside it; the stage picks the drawing by that name.
  */
-const steps: readonly WorkStep[] = [
+const parts: readonly WorkPart[] = [
   {
     scene: "caret",
     place: "first",
@@ -17,11 +17,10 @@ const steps: readonly WorkStep[] = [
   },
 
   /* ---- NextWave AI ---- */
+  /* The name, the role and the dates stay at the top of the window while
+     every step but the last one passes under them. */
   {
-    scene: "stack",
-    place: null,
-    caret: false,
-    blocks: [
+    head: [
       { kind: "name", text: "NextWave AI" },
       {
         kind: "role",
@@ -30,149 +29,159 @@ const steps: readonly WorkStep[] = [
           "May 2025 \u2013 April 2026",
         ],
       },
+    ],
+    steps: [
       {
-        kind: "say",
-        text: "Backend, web and mobile, on products with real users.",
-        link: null,
+        scene: "stack",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "say",
+            text: "Backend, web and mobile, on products with real users.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "I worked on both the backend and the frontend, for mobile and web, and more on the backend.",
+          },
+        ],
       },
       {
-        kind: "text",
-        text: "I worked on both the backend and the frontend, for mobile and web, and more on the backend.",
+        scene: "scanner",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Mobile" },
+          {
+            kind: "text",
+            text: "I worked on several apps for Android and iOS, each built from one Kotlin codebase. Among them:",
+          },
+          {
+            kind: "say",
+            text: "An app that grades a comic book\u2019s condition from photos.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "I built the part that finds the page, straightens it and crops it.",
+          },
+        ],
+      },
+      {
+        scene: "spelling",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "say", text: "A spelling game for children.", link: null },
+          {
+            kind: "text",
+            text: "I built the parents\u2019 side, which shows each child\u2019s real progress.",
+          },
+        ],
+      },
+      {
+        scene: "route",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "say",
+            text: "An app for doctors who visit patients at home.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "I built the map, live location and the route to the patient.",
+          },
+        ],
+      },
+      {
+        scene: "mood",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "say",
+            text: "A mood tracker with live 3D animations.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "I got the Unity engine running inside it, on both platforms.",
+          },
+        ],
+      },
+      {
+        scene: "board",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Web" },
+          {
+            kind: "say",
+            text: "I also worked on several web products.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "One was the internal tool the company used to plan and track its work.",
+          },
+        ],
+      },
+      {
+        scene: "faster",
+        place: null,
+        caret: false,
+        blocks: [
+          {
+            kind: "say",
+            text: "Another was a module with more than 1,000 users.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "Caching and better queries made the API 30\u201340% faster.",
+          },
+        ],
+      },
+      {
+        scene: "between",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "Team" },
+          {
+            kind: "say",
+            text: "I represented the engineers to the Director.",
+            link: null,
+          },
+          {
+            kind: "text",
+            text: "I also spoke with clients directly, and worked with design, product and development to get them what they needed.",
+          },
+        ],
+      },
+      {
+        scene: "edge",
+        place: null,
+        caret: false,
+        blocks: [
+          { kind: "label", text: "A hard one" },
+          { kind: "say", text: "The edge that wasn\u2019t there", link: null },
+          {
+            kind: "text",
+            text: "In photos taken at a steep angle, the far edge of the page was too faint to detect. One brightness limit for the whole photo couldn\u2019t work, so I gave each part of the photo its own.",
+          },
+          {
+            kind: "text",
+            text: "If an edge was still missing, the app worked it out from the lines around it.",
+          },
+        ],
       },
     ],
   },
-  {
-    scene: "scanner",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Mobile" },
-      {
-        kind: "text",
-        text: "I worked on several apps for Android and iOS, each built from one Kotlin codebase. Among them:",
-      },
-      {
-        kind: "say",
-        text: "An app that grades a comic book\u2019s condition from photos.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "I built the part that finds the page, straightens it and crops it.",
-      },
-    ],
-  },
-  {
-    scene: "spelling",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "say", text: "A spelling game for children.", link: null },
-      {
-        kind: "text",
-        text: "I built the parents\u2019 side, which shows each child\u2019s real progress.",
-      },
-    ],
-  },
-  {
-    scene: "route",
-    place: null,
-    caret: false,
-    blocks: [
-      {
-        kind: "say",
-        text: "An app for doctors who visit patients at home.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "I built the map, live location and the route to the patient.",
-      },
-    ],
-  },
-  {
-    scene: "mood",
-    place: null,
-    caret: false,
-    blocks: [
-      {
-        kind: "say",
-        text: "A mood tracker with live 3D animations.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "I got the Unity engine running inside it, on both platforms.",
-      },
-    ],
-  },
-  {
-    scene: "board",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Web" },
-      {
-        kind: "say",
-        text: "I also worked on several web products.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "One was the internal tool the company used to plan and track its work.",
-      },
-    ],
-  },
-  {
-    scene: "faster",
-    place: null,
-    caret: false,
-    blocks: [
-      {
-        kind: "say",
-        text: "Another was a module with more than 1,000 users.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "Caching and better queries made the API 30\u201340% faster.",
-      },
-    ],
-  },
-  {
-    scene: "between",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "Team" },
-      {
-        kind: "say",
-        text: "I represented the engineers to the Director.",
-        link: null,
-      },
-      {
-        kind: "text",
-        text: "I also spoke with clients directly, and worked with design, product and development to get them what they needed.",
-      },
-    ],
-  },
-  {
-    scene: "edge",
-    place: null,
-    caret: false,
-    blocks: [
-      { kind: "label", text: "A hard one" },
-      { kind: "say", text: "The edge that wasn\u2019t there", link: null },
-      {
-        kind: "text",
-        text: "In photos taken at a steep angle, the far edge of the page was too faint to detect. One brightness limit for the whole photo couldn\u2019t work, so I gave each part of the photo its own.",
-      },
-      {
-        kind: "text",
-        text: "If an edge was still missing, the app worked it out from the lines around it.",
-      },
-    ],
-  },
+
   {
     scene: "frozen",
     place: null,
@@ -305,6 +314,6 @@ const drawings: Drawings = {
 export const work: WorkPage = {
   heading: "Work",
   description: workDescription,
-  steps,
+  parts,
   drawings,
 };

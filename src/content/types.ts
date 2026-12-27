@@ -139,6 +139,20 @@ export type WorkStep = {
 };
 
 /**
+ * A run of steps that share one heading. The heading is held at the top of
+ * the window while they pass under it, and lets go at the end of the run.
+ */
+export type WorkHold = {
+  /** The name, the role and the dates: what stays at the top. */
+  readonly head: readonly WorkBlock[];
+  /** The steps held under it, in order. */
+  readonly steps: readonly WorkStep[];
+};
+
+/** The page in order: steps on their own, and runs held under one heading. */
+export type WorkPart = WorkStep | WorkHold;
+
+/**
  * Every word inside a drawing. The drawings hold no writing of their own:
  * their labels and captions are here, with the rest of the site's words.
  */
@@ -187,7 +201,7 @@ export type WorkPage = {
   readonly heading: string;
   /** For the browser tab and for search results. */
   readonly description: string;
-  readonly steps: readonly WorkStep[];
+  readonly parts: readonly WorkPart[];
   readonly drawings: Drawings;
 };
 
