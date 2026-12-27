@@ -41,6 +41,8 @@ export type Ledger = {
 export type Scene = {
   readonly say: string;
   readonly about: Line;
+  /** This project's own page. Every scene links to one. */
+  readonly page: Link;
   readonly tools: string;
   readonly result: string;
   readonly note: string | null;

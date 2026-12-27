@@ -43,6 +43,7 @@ export const projects: readonly Project[] = [
           href: "https://github.com/K2R-krn/benchwarden",
         },
       },
+      page: { label: "Read more", href: "/projects/benchwarden" },
       tools: "TypeScript, Python, Next.js, PostgreSQL, Redis, Docker, Valgrind",
       result:
         "Caught 13 of 15 planted regressions, with no false alarms on 15 harmless patches.",
@@ -67,6 +68,7 @@ export const projects: readonly Project[] = [
         text: "An int8 inference engine written from scratch, down to the hand-tuned kernels.",
         link: { label: "Source", href: "https://github.com/K2R-krn/EdgeRT" },
       },
+      page: { label: "Read more", href: "/projects/edgert" },
       tools: "C++20, ARM NEON, ONNX, CMake, Python",
       result:
         "5.26 ms per image on four threads. The model shrinks from 14.2 to 3.9 MB.",
@@ -88,6 +90,7 @@ export const projects: readonly Project[] = [
         text: "Boots, protects memory, and has its own scheduler, system calls and shell.",
         link: { label: "Source", href: "https://github.com/K2R-krn/kestrel" },
       },
+      page: { label: "Read more", href: "/projects/kestrel" },
       tools: "C, AArch64 assembly, QEMU",
       result:
         "13 of 13 tests pass on 1, 2 and 4 CPUs, in about 2,600 lines of kernel code.",
@@ -112,6 +115,7 @@ export const projects: readonly Project[] = [
         text: "Being built to replace TallyPrime for an agricultural supplies business with several branches. Designed and built alone.",
         link: null,
       },
+      page: { label: "Read more", href: "/projects/krushiseva" },
       tools: "Node.js, TypeScript, Prisma, PostgreSQL, Supabase",
       result:
         "Sales, purchases, payments and daily cash close work today. The web app comes next.",

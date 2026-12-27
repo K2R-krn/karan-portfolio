@@ -182,8 +182,22 @@
   margin-top: 12px;
 }
 
+/* The two links in a scene's words: this project's page, then its code. The
+   padding only makes them easier to tap; the matching negative margin leaves
+   the line exactly where it was. */
 .source {
   color: var(--ink);
+  display: inline-block;
+  padding: 8px 0;
+  margin: -8px 0;
+}
+
+/* The gap before the Source link. It sits on the left-hand link, not the
+   right-hand one, so a line break between the two leaves Source at the left
+   edge with no indent. The word space in the markup is about a quarter of an
+   em, which this tops up to about 0.8em. */
+.gap {
+  margin-right: 0.55em;
 }
 
 .cap {

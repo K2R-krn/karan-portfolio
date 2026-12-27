@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Caption, Lanes as LanesWords, Ledger as LedgerWords, Project } from "@/content";
 import styles from "./Film.module.css";
 
@@ -9,13 +10,20 @@ type SlotRef = (el: HTMLElement | null) => void;
  * things, in the same four places.
  */
 export function SceneWords({ project }: { project: Project }) {
-  const { say, about, tools, result, note } = project.scene;
+  const { say, about, page, tools, result, note } = project.scene;
   return (
     <div className={styles.words}>
       <p className="say">{say}</p>
       <div className="dim">
         <p>
-          {about.text}
+          {about.text}{" "}
+          <Link
+            className={about.link ? `${styles.source} ${styles.gap}` : styles.source}
+            href={page.href}
+            aria-label={`${page.label} about ${project.name}`}
+          >
+            {page.label}
+          </Link>
           {about.link && (
             <>
               {" "}
