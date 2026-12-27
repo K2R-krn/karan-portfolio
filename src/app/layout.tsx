@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter_Tight } from "next/font/google";
+import { fullName } from "@/content";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -9,7 +10,7 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: "Karansinh Rathod",
+  title: fullName,
 };
 
 export default function RootLayout({

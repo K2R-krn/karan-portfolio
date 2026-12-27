@@ -1,9 +1,15 @@
-import styles from "./page.module.css";
+import Menu from "@/components/Menu";
+import Hero from "@/components/Hero";
+import Before from "@/components/Before";
+import Contact from "@/components/Contact";
 
 export default function Home() {
   return (
-    <main className={styles.hero}>
-      <h1 className={styles.word}>Karan</h1>
-    </main>
+    <>
+      <Menu />
+      <Hero />
+      <Before />
+      <Contact />
+    </>
   );
 }

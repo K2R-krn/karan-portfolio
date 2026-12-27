@@ -1,0 +1,125 @@
+.before {
+  position: relative;
+  z-index: 6;
+  height: 290vh;
+  /* The draft pulls this up over the film with margin-top:-30vh.
+     Part B restores it, once the film is there to overlap. */
+  margin-top: 0;
+  color: #000;
+}
+
+.in {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  background: #f4f4f2;
+  padding: clamp(84px, 13vh, 130px) var(--pad) var(--pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px var(--pad);
+  align-items: end;
+}
+
+.names {
+  grid-column: 1 / 4;
+}
+
+.names li {
+  width: fit-content;
+  font-weight: 500;
+  font-size: clamp(46px, min(10vw, 16vh), 180px);
+  line-height: 0.96;
+  letter-spacing: -0.057em;
+  color: #80807c;
+  white-space: nowrap;
+  cursor: default;
+  transition: color 0.3s;
+}
+
+.names li::after {
+  content: "";
+  display: inline-block;
+  width: 0.062em;
+  height: 0.8em;
+  margin-left: 0.08em;
+  vertical-align: -0.1em;
+  background: #ff5a1f;
+  transform: scaleY(0);
+  transition: transform 0.35s var(--ease);
+}
+
+.names .on {
+  color: #000;
+}
+
+.names .on::after {
+  transform: none;
+  animation: blink 1.1s steps(1) 0.5s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.tales {
+  display: grid;
+}
+
+.tales > div {
+  grid-area: 1 / 1;
+  align-self: end;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.tales .on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tales h3 {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.tales p {
+  font-size: 19px;
+  line-height: 1.34;
+}
+
+.tales p + p {
+  font-size: 16px;
+  margin-top: 10px;
+  color: #55554f;
+}
+
+@media (max-width: 800px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .names {
+    grid-column: 1;
+  }
+
+  .names li {
+    font-size: min(16.5vw, 10vh);
+  }
+
+  .tales p {
+    font-size: 17px;
+  }
+}
