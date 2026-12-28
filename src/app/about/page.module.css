@@ -1,0 +1,54 @@
+/* The about page. Everything it is laid out by is the stage's own
+   stylesheet, shared with /work and /research; these are the sizes that are
+   only this page's, and the photo, which only this page has. */
+
+.page {
+  /* The one big word, "About", at the foot of the first screen. The photo
+     is beside it from the first screen, so the word keeps to the left
+     half and is set smaller than "Work". */
+  --big: min(17.4vw, 62vh);
+  /* The draft gives a big line that follows a paragraph a wider gap: the
+     Education step has two of them. */
+  --say-top: 34px;
+}
+
+/* ---- The photo ---- */
+
+/* In the drawing's box, and cropped as the canvas crops it. It is served
+   in the HTML, so it is here before the canvas is and without it. */
+.page [data-photo] {
+  position: absolute;
+  left: 52vw;
+  top: 13vh;
+  width: calc(48vw - var(--pad));
+  height: 74vh;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* Once the canvas has the photo, the one in the page steps out of sight.
+   It keeps its place and its words; only what you see of it goes. */
+.page[data-live] [data-photo][data-drawn] {
+  opacity: 0;
+}
+
+@media (max-width: 899px) {
+  .page {
+    --big: min(34vw, 36vh);
+  }
+
+  /* The drawing takes the top of the window here, and the photo with it. */
+  .page [data-photo] {
+    left: var(--pad);
+    top: 72px;
+    width: calc(100vw - var(--pad) * 2);
+    height: calc(46vh - 102px);
+  }
+
+  /* The last step is shorter here than on the other scrolled pages: it is
+     two short lines, and the drawing is above them. */
+  .page [data-scene="end"] {
+    min-height: 50vh;
+    min-height: 50svh;
+  }
+}

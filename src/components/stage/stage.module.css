@@ -182,9 +182,10 @@
   margin-top: 10px;
 }
 
+/* A page can set a wider gap here: the about page's draft does. */
 .step p + .say,
 .step p + .role {
-  margin-top: 28px;
+  margin-top: var(--say-top, 28px);
 }
 
 .step p + p {

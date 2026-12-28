@@ -182,6 +182,9 @@ export const contact: Contact = {
   email: "krnsr.rthd@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/K2R-krn" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/krnsrrthd/" },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/karansinhrathod/",
+    },
   ],
 };

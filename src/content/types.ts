@@ -129,6 +129,17 @@ export type ResearchScene =
   | "clues"
   | "hospital";
 
+/** The same, for the about page. */
+export type AboutScene =
+  | "photo"
+  | "pixels"
+  | "numbers"
+  | "bits"
+  | "years"
+  | "crowd"
+  | "ridge"
+  | "end";
+
 /** One piece of a step. */
 export type StageBlock =
   /** The one big word at the top of the page. */
@@ -141,7 +152,21 @@ export type StageBlock =
   | { readonly kind: "label"; readonly text: string }
   /** The one big line of a step. It may end in a link. */
   | { readonly kind: "say"; readonly text: string; readonly link: Link | null }
-  | { readonly kind: "text"; readonly text: string };
+  | { readonly kind: "text"; readonly text: string }
+  /**
+   * The one real picture a scrolled page can carry. It is served in the
+   * HTML, so it is there before and without the canvas; where the canvas
+   * runs, it draws the same picture and this one steps aside.
+   */
+  | {
+      readonly kind: "photo";
+      readonly src: string;
+      /** What the picture shows, for anyone who cannot see it. */
+      readonly alt: string;
+      /** The file's own size in pixels. It is never shown larger. */
+      readonly width: number;
+      readonly height: number;
+    };
 
 /**
  * One screen: its words, and the drawing beside them. The scene names are
@@ -311,6 +336,54 @@ export type ResearchPage = {
   readonly description: string;
   readonly parts: readonly StagePart<ResearchScene>[];
   readonly drawings: ResearchDrawings;
+};
+
+/* ---- The about page ---- */
+
+/** A month, counted the way a person writes it: month 1 is January. */
+export type Month = {
+  readonly year: number;
+  readonly month: number;
+};
+
+/** One bar on the timeline. Both its months are counted in. */
+export type Span = {
+  readonly label: string;
+  readonly from: Month;
+  readonly to: Month;
+  /** True where the label is written after the bar, not inside it. */
+  readonly after: boolean;
+};
+
+/** Every word and number inside an about drawing. */
+export type AboutDrawings = {
+  /** The grey words under the photo as the cursor crosses it. */
+  readonly layers: {
+    readonly pixels: string;
+    readonly numbers: string;
+    readonly bits: string;
+  };
+  /** The years, and the three spans drawn across them. */
+  readonly years: {
+    /** The first year written along the top. */
+    readonly first: number;
+    /** How many years the timeline covers. */
+    readonly span: number;
+    readonly bars: readonly Span[];
+  };
+  /** The crowd at E-Summit: one dot a person. */
+  readonly crowd: { readonly many: number; readonly caption: string };
+  readonly ridge: { readonly caption: string };
+};
+
+/** Everything the about page says. */
+export type AboutPage = {
+  /** The one big word, and the browser tab's title. */
+  readonly heading: string;
+  /** For the browser tab and for search results. */
+  readonly description: string;
+  readonly parts: readonly StagePart<AboutScene>[];
+  readonly drawings: AboutDrawings;
 };
 
 /* ---- Project pages ---- */

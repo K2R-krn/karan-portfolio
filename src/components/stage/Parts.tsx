@@ -149,5 +149,21 @@ function Piece({ block, caret }: { block: StageBlock; caret: boolean }) {
       );
     case "text":
       return <p>{block.text}</p>;
+    case "photo":
+      /* A real picture, in the HTML, in the drawing's box: it is there
+         before the canvas runs and without it. Once the canvas has drawn
+         it the stage marks it, and the page's own stylesheet takes it
+         from there. It is served whole, at its own size, because the
+         canvas copies it screen pixel for screen pixel. */
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          data-photo=""
+          src={block.src}
+          alt={block.alt}
+          width={block.width}
+          height={block.height}
+        />
+      );
   }
 }

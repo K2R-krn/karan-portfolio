@@ -44,6 +44,8 @@ export type Pen = {
   s: Box;
   /** The window, in CSS pixels. The canvas covers it exactly. */
   win: { w: number; h: number };
+  /** Screen pixels to one CSS pixel: what the canvas is scaled by. */
+  d: number;
   /** The page's own left and right margin, the same as the words have. */
   pad: number;
   /** True where the screen is wide enough to set the drawing beside the words. */
@@ -72,6 +74,39 @@ export type Pen = {
  * time; `dt` is how long since the last frame.
  */
 export type Scene = (p: Pen, t: number, now: number, dt: number) => Quad;
+
+/**
+ * The few things a page can ask the stage to do differently. Left out, each
+ * one keeps the stage as /work and /research have it.
+ */
+export type StageOptions = {
+  /**
+   * Drawing names that share one picture. The cursor crosses from one of
+   * them to another with no fade, because what is behind it does not change.
+   */
+  readonly shared?: readonly string[];
+  /**
+   * Keep the drawing, and the black panel it sits on, at the two ends of a
+   * narrow page, where they are otherwise taken away.
+   */
+  readonly ends?: boolean;
+  /** How far down a narrow screen the drawing starts, in CSS pixels. */
+  readonly top?: number;
+  /** Stay on the first step while the page is at the very top. */
+  readonly holdFirst?: boolean;
+  /** The most screen pixels to one CSS pixel the drawings are given. */
+  readonly dense?: number;
+  /**
+   * Round the drawing's box to whole screen pixels. A photo drawn between
+   * two of them goes soft.
+   */
+  readonly whole?: boolean;
+  /**
+   * Draw what a scene puts over the cursor while the step is still coming
+   * in, fading with it, instead of only once it has arrived.
+   */
+  readonly overFade?: boolean;
+};
 
 /* ---- Shapes ---- */
 

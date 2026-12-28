@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ORANGE, clamp, io, mix, poly, seg } from "./paint";
-import type { Pen, Pt, Quad, Scene } from "./paint";
+import type { Pen, Pt, Quad, Scene, StageOptions } from "./paint";
 import styles from "./stage.module.css";
 
 /**
@@ -16,11 +16,26 @@ import styles from "./stage.module.css";
  *
  * The drawings are the page's own: each step carries the name of its
  * drawing, and the page hands in the set those names are looked up in.
+ *
+ * A page can also ask for the few things in `options`. Every one of them
+ * is left out by /work and /research, which are laid out and moved here
+ * exactly as they were before any of them existed.
  */
-export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
+export default function Stage({
+  scenes,
+  options,
+}: {
+  scenes: Record<string, Scene>;
+  options?: StageOptions;
+}) {
   const cvRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const how: StageOptions = options ?? {};
+    /* Steps whose drawings are the same picture, so the one does not have
+       to fade into the other. */
+    const shares = new Set(how.shared ?? []);
+
     const cv = cvRef.current;
     const c = cv?.getContext("2d");
     /* The canvas is the page root's own child, so this is the page. */
@@ -33,7 +48,8 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
     if (!steps.length) return;
 
     /* Each step's drawing, looked up once by the name the step carries. */
-    const draw: Scene[] = steps.map((e) => scenes[e.dataset.scene as string]);
+    const names = steps.map((e) => e.dataset.scene as string);
+    const draw: Scene[] = names.map((name) => scenes[name]);
     const carets = steps.map((e) =>
       e.querySelector<HTMLElement>("[data-caret]"),
     );
@@ -56,6 +72,7 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
       c,
       s: { x: 0, y: 0, w: 1, h: 1 },
       win: { w: 1, h: 1 },
+      d: 1,
       pad: 16,
       wide: true,
       mouse: null,
@@ -78,7 +95,7 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
     /* ---- The stage, and the box each drawing gets ---- */
 
     const size = () => {
-      const d = Math.min(2, devicePixelRatio || 1);
+      const d = Math.min(how.dense ?? 2, devicePixelRatio || 1);
       W = document.documentElement.clientWidth;
       V = innerHeight;
       cv.width = W * d;
@@ -86,11 +103,19 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
       c.setTransform(d, 0, 0, d, 0, 0);
       pen.wide = W >= 900;
       pen.win = { w: W, h: V };
+      pen.d = d;
       const pad = clamp(W * 0.02, 16, 30);
       pen.pad = pad;
+      /* How far down a narrow screen the drawing starts. */
+      const top = how.top ?? 58;
       pen.s = pen.wide
         ? { x: W * 0.52, y: V * 0.13, w: W * 0.48 - pad, h: V * 0.74 }
-        : { x: pad, y: 58, w: W - pad * 2, h: V * 0.46 - 58 - 30 };
+        : { x: pad, y: top, w: W - pad * 2, h: V * 0.46 - top - 30 };
+      /* A picture copied into a box that lands between two screen pixels
+         goes soft, so the box can be asked for whole ones. */
+      if (how.whole)
+        for (const k of ["x", "y", "w", "h"] as const)
+          pen.s[k] = Math.round(pen.s[k] * d) / d;
     };
 
     /* ---- One frame ---- */
@@ -117,11 +142,14 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
         const top = tops[j].getBoundingClientRect().top;
         return { top, height: r.bottom - top };
       });
+      /* At the very top of the page a page can ask to stay on its first
+         step, whatever else has already reached the line. */
+      const atTop = (how.holdFirst ?? false) && scrollY <= 4;
       let i = 0;
       R.forEach((r, j) => {
-        if (r.top <= L) i = j;
+        if (r.top <= L && (j === 0 || !atTop)) i = j;
       });
-      if (scrollY + V >= document.documentElement.scrollHeight - 4)
+      if (!atTop && scrollY + V >= document.documentElement.scrollHeight - 4)
         i = steps.length - 1;
 
       if (i !== cur || !shown) {
@@ -138,12 +166,15 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
       const t = clamp((L - R[cur].top) / R[cur].height);
       c.clearRect(0, 0, W, V);
       const edge = cur === 0 || cur === steps.length - 1;
+      /* The two drawings are one picture: the cursor crosses it, and
+         nothing behind the cursor has to fade. */
+      const same = prev >= 0 && shares.has(names[prev]) && shares.has(names[cur]);
 
       /* On a narrow screen the drawing has the top of the window, so the
          words run under a black panel instead of through the drawing. */
       if (!pen.wide) {
         const was = prev <= 0 || prev === steps.length - 1;
-        const a = edge ? (was ? 0 : 1 - e) : was ? e : 1;
+        const a = how.ends ? 1 : edge ? (was ? 0 : 1 - e) : was ? e : 1;
         if (a > 0) {
           c.fillStyle = "#000";
           c.fillRect(0, 0, W, V * 0.46 * a);
@@ -151,14 +182,15 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
       }
 
       /* The drawing being left behind fades out under the new one. */
-      if (prev >= 0 && k < 0.35) {
+      if (prev >= 0 && k < 0.35 && !same) {
         c.globalAlpha = 1 - k / 0.35;
         pen.clear();
         pen.el = steps[prev];
         draw[prev](pen, calm ? 1 : ptAt, now, 0);
+        if (how.overFade && pen.over) pen.over();
       } else ptAt = t;
 
-      c.globalAlpha = seg(k, 0.4, 1);
+      c.globalAlpha = same ? 1 : seg(k, 0.4, 1);
       pen.clear();
       pen.el = steps[cur];
       const to = draw[cur](pen, t, now, dt);
@@ -179,7 +211,11 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
 
       /* At the two ends it is a text cursor again, so it blinks. */
       if (!(edge && k === 1 && !calm && now % 1100 > 620)) poly(pen, q, ORANGE);
-      if (pen.over && k === 1) pen.over();
+      if (pen.over && (how.overFade || k === 1)) {
+        c.globalAlpha = how.overFade ? seg(k, 0.4, 1) : 1;
+        pen.over();
+        c.globalAlpha = 1;
+      }
 
       raf = requestAnimationFrame(frame);
     };
@@ -211,7 +247,7 @@ export default function Stage({ scenes }: { scenes: Record<string, Scene> }) {
       for (const el of carets) if (el) el.style.background = "";
       for (const el of steps) el.classList.remove(styles.on);
     };
-  }, [scenes]);
+  }, [scenes, options]);
 
   return <canvas className={styles.stage} aria-hidden="true" ref={cvRef} />;
 }
