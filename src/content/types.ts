@@ -98,6 +98,26 @@ export type ContactPage = {
   readonly description: string;
 };
 
+/**
+ * Everything the page for a wrong address says. The big word is only
+ * something to look at, so it is hidden from a screen reader and the
+ * heading is what it hears first. The three ways out are the addresses
+ * already kept for the home page, the projects list and the about page.
+ */
+export type LostPage = {
+  /** The short words for the browser tab, as on the other pages. */
+  readonly name: string;
+  /** The big word, in the size and weight of the home page's name. */
+  readonly code: string;
+  readonly heading: string;
+  /** The dim line under the heading. */
+  readonly lead: string;
+  /** The one row of ways out, under the heading. */
+  readonly ways: readonly Link[];
+  /** For the browser tab and for search results. */
+  readonly description: string;
+};
+
 export type Before = {
   readonly heading: readonly string[];
   readonly roles: readonly Role[];

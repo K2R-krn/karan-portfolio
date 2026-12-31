@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   fullName,
+  lostPage,
   menuAway,
   projectPage,
   projects,
@@ -23,7 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   const page = projectPage(slug);
-  if (!project || !page) return {};
+  /* This slug has no page: the wrong-address page is what will show, so the
+     tab says so too. Without this the tab would fall back to the site's own
+     title as soon as the page reached the browser. */
+  if (!project || !page) {
+    return { title: `${lostPage.name} \u2014 ${fullName}` };
+  }
   return {
     title: `${project.name} \u2014 ${fullName}`,
     description: page.description,
