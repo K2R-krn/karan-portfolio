@@ -139,7 +139,7 @@ const parts: readonly StagePart<AboutScene>[] = [
       { kind: "label", text: "Now" },
       {
         kind: "say",
-        text: "Hyderabad. Open to internships and placements in systems, backend or mobile.",
+        text: "Hyderabad. Open to internships and full-time roles in systems, backend or mobile.",
         link: { label: "Email me", href: `mailto:${contact.email}` },
       },
     ],

@@ -1,0 +1,111 @@
+/* The contact page. One black screen, in the type, greys and spacing of the
+   home page's last screen. The big email itself is that screen's own, from
+   Mail.module.css. */
+
+/* The screen is at least a window tall and never taller than it has to be,
+   so a very short window scrolls rather than cutting anything off. */
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- The bar at the top, as on the projects list and the project pages ---- */
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px var(--pad);
+  font-weight: 500;
+}
+
+.bar a {
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+/* ---- The screen ----
+   Three rows, pushed apart as on the home page's last screen: what this
+   page is for, the big email, and the links. */
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(30px, 7vh, 60px);
+  padding: clamp(36px, 8vh, 96px) var(--pad) var(--pad);
+}
+
+.top {
+  display: grid;
+  gap: 14px;
+  max-width: 34em;
+}
+
+/* ---- The three at the foot, on the right ---- */
+
+/* It may come down onto a second line on a narrow phone; it may never reach
+   past the side of the screen. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  justify-content: flex-end;
+}
+
+.links a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+/* A real button, in the shape of the two links beside it. */
+.copy {
+  display: inline-block;
+  padding: 10px 0;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.slot {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.slot > span {
+  grid-area: 1 / 1;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* The word the button is not showing. It only holds the width open. */
+.ghost {
+  visibility: hidden;
+}
+
+/* What a screen reader hears when the address has been copied. Nothing to
+   see, and nothing in the way of anything. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

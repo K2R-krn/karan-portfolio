@@ -182,9 +182,10 @@
   margin-top: 12px;
 }
 
-/* The two links in a scene's words: this project's page, then its code. The
-   padding only makes them easier to tap; the matching negative margin leaves
-   the line exactly where it was. */
+/* The two links in a scene's words: this project's page, then its code, and
+   the About me link after the status line on the first screen. The padding
+   only makes them easier to tap; the matching negative margin leaves the
+   line exactly where it was. */
 .source {
   color: var(--ink);
   display: inline-block;

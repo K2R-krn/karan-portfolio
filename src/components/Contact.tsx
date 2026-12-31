@@ -1,4 +1,5 @@
 import { contact } from "@/content";
+import Mail from "./Mail";
 import styles from "./Contact.module.css";
 
 /** The last screen: the big email, then GitHub and LinkedIn. */
@@ -13,9 +14,7 @@ export default function Contact() {
           </span>
         ))}
       </p>
-      <a className={styles.mail} href={`mailto:${contact.email}`}>
-        {contact.email}
-      </a>
+      <Mail email={contact.email} />
       <ul>
         {contact.links.map((link) => (
           <li key={link.href}>

@@ -1,0 +1,35 @@
+/* The big email, from reference/draft-4.html. The home page's last screen
+   and /contact both show it, so these sizes are written once. */
+
+.mail {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(20px, 10.3vw, 220px);
+  letter-spacing: -0.057em;
+  line-height: 1;
+}
+
+.mail::after {
+  content: "";
+  display: inline-block;
+  width: 0.062em;
+  height: 0.95em;
+  margin-left: 0.08em;
+  vertical-align: -0.17em;
+  background: #ff5a1f;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.mail:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.03em;
+}

@@ -74,6 +74,30 @@ export type Contact = {
   readonly links: readonly Link[];
 };
 
+/** The copy button's two labels: before a copy, and for a moment after one. */
+export type Copy = {
+  readonly idle: string;
+  readonly done: string;
+};
+
+/**
+ * Everything the contact page says. The email and the two links are the
+ * ones already stored for the home page's last screen, so there is only
+ * one of each on the site.
+ */
+export type ContactPage = {
+  /** The short word for the browser tab, as on the other pages. */
+  readonly name: string;
+  readonly heading: string;
+  /** The line under the heading. */
+  readonly lead: string;
+  /** The city, dim, under that. */
+  readonly city: string;
+  readonly copy: Copy;
+  /** For the browser tab and for search results. */
+  readonly description: string;
+};
+
 export type Before = {
   readonly heading: readonly string[];
   readonly roles: readonly Role[];
@@ -91,6 +115,8 @@ export type Hero = {
   readonly hint: string;
   /** Under the name, while a visitor's own word is up there. */
   readonly hintTyping: string;
+  /** The small link to the about page, after the status line. */
+  readonly about: Link;
 };
 
 /* ---- The pages that are scrolled one step at a time ---- */

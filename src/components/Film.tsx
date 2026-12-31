@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { hero, projects } from "@/content";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
@@ -346,7 +347,12 @@ export default function Film() {
             <p className={`dim ${styles.hint}`} ref={hintRef}>
               {hero.hint}
             </p>
-            <p>{hero.status}</p>
+            <p>
+              {hero.status}{" "}
+              <Link className={styles.source} href={hero.about.href}>
+                {hero.about.label}
+              </Link>
+            </p>
           </div>
         </section>
         <script dangerouslySetInnerHTML={{ __html: EARLY }} />

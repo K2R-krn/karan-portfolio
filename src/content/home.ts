@@ -21,9 +21,10 @@ export const hero: Hero = {
   intro:
     "Software engineer. I build apps people use, and the systems that run underneath them.",
   status:
-    "M.Tech in Computer Science, NIT Warangal. Open to internships and placements.",
+    "M.Tech in Computer Science, NIT Warangal. Open to internships and full-time roles.",
   hint: "Your keyboard works here. Type something.",
   hintTyping: "Nice. It goes back to me in a moment.",
+  about: { label: "About me", href: "/about" },
 };
 
 /** Order is fixed: Benchwarden, EdgeRT, Kestrel, KrushiSeva. */

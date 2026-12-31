@@ -1,10 +1,19 @@
 import { menu, projects } from "./home";
 import type { Colour, Link, ProjectPage, ProjectRow, View } from "./types";
 
-/** The same menu, read from another page: every link goes back home. */
+/**
+ * The same menu, read from another page. The links to a screen of the home
+ * page carry it with them; Contact has a page of its own, so from here it
+ * goes there instead of back to the home page's last screen.
+ */
 export const menuAway: readonly Link[] = menu.map((item) => ({
   label: item.label,
-  href: item.href === "#top" ? "/" : `/${item.href}`,
+  href:
+    item.href === "#top"
+      ? "/"
+      : item.href === "#hello"
+        ? "/contact"
+        : `/${item.href}`,
 }));
 
 /** The switch at the top of a project page. Simple comes first. */
