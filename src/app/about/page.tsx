@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Bar, Parts } from "@/components/stage/Parts";
+import Bar from "@/components/Bar";
+import { Parts } from "@/components/stage/Parts";
 import { about, fullName } from "@/content";
 import stage from "@/components/stage/stage.module.css";
 import styles from "./page.module.css";
@@ -23,7 +24,7 @@ export default function AboutPage() {
     <div className={`${stage.page} ${styles.page}`}>
       {/* First, so the stage can take the page root from its own parent. */}
       <AboutStage />
-      <Bar />
+      <Bar fixed />
       <Parts parts={about.parts} />
     </div>
   );

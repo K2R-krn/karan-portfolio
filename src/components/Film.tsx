@@ -12,9 +12,11 @@ import {
   LIT,
   STEP,
   TYPES,
+  taken,
 } from "@/lib/typing";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
+import { JumpButton } from "./Jump";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
 import styles from "./Film.module.css";
 
@@ -385,6 +387,8 @@ export default function Film() {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.isComposing || event.keyCode === 229) return;
+      /* The screen for jumping to a page owns the keys while it is up. */
+      if (taken(event)) return;
       if (scrollY > innerHeight * 0.3) return;
       const k = event.key;
 
@@ -524,11 +528,18 @@ export default function Film() {
                 ))}
               </p>
             </div>
-            <p ref={afterRef}>
+            <p className={styles.now} ref={afterRef}>
               {hero.status}{" "}
               <Link className={styles.source} href={hero.about.href}>
                 {hero.about.label}
               </Link>
+            </p>
+            {/* Under 800px the line that teaches the keyboard is hidden, so
+                the way into the screen for jumping to a page is shown here
+                instead. It is in the served HTML either way, so the name
+                above is measured with it already in place. */}
+            <p className={styles.way}>
+              <JumpButton />
             </p>
           </div>
         </section>

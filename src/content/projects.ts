@@ -1,13 +1,17 @@
-import { menu, projects } from "./home";
-import type { Colour, Link, ProjectPage, ProjectRow, View } from "./types";
+import { hero, menu, projects } from "./home";
+import type { BarItem, Colour, Link, ProjectPage, ProjectRow, View } from "./types";
 
 /**
  * The same menu, read from another page. The links to a screen of the home
  * page carry it with them; Contact has a page of its own, so from here it
  * goes there instead of back to the home page's last screen.
+ *
+ * The name is the longest of them: on a narrow screen the bar shows the one
+ * word a visitor types instead, so all five items still fit on one line.
  */
-export const menuAway: readonly Link[] = menu.map((item) => ({
+export const menuAway: readonly BarItem[] = menu.map((item) => ({
   label: item.label,
+  short: item.href === "#top" ? hero.word : null,
   href:
     item.href === "#top"
       ? "/"

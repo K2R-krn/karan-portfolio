@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Bar from "@/components/Bar";
 import Mail, { mailId } from "@/components/Mail";
-import { contact, contactPage, fullName, menuAway } from "@/content";
+import { contact, contactPage, fullName } from "@/content";
 import CopyEmail from "./CopyEmail";
 import styles from "./page.module.css";
 
@@ -19,13 +19,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className={styles.page}>
-      <nav className={styles.bar}>
-        {menuAway.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <Bar />
 
       <main className={styles.main}>
         <div className={styles.top}>

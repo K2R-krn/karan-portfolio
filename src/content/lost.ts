@@ -3,9 +3,10 @@ import { replies, wordList } from "./words";
 
 /**
  * The page for a wrong address, shown for any address the site has no page
- * for. Its replies are the ones the home page uses, with the two that point
+ * for. Its replies are the ones the home page uses, with the three that point
  * at the list written again: here the list is always on the page, so there
- * is nothing to press Enter for.
+ * is nothing to press Enter for. The screen for jumping to a page shows the
+ * same list, and says the same lines.
  */
 export const lostPage: LostPage = {
   name: "Page not found",
@@ -20,6 +21,7 @@ export const lostPage: LostPage = {
   },
   replies: {
     ...replies,
+    typing: "Keep typing, or pick a page below.",
     list: "Every page is in the list below.",
     unknown: "I don't know that one yet. Every page is in the list below.",
   },

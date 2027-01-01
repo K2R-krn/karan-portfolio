@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter_Tight } from "next/font/google";
+import Jump from "@/components/Jump";
 import { fullName } from "@/content";
 import "./globals.css";
 
@@ -18,7 +19,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={interTight.variable}>
-      <body>{children}</body>
+      {/* The screen for jumping to any page wraps the whole site: "/", Cmd+K
+          and Ctrl+K open it on every page, and there is one of it. */}
+      <body>
+        <Jump>{children}</Jump>
+      </body>
     </html>
   );
 }

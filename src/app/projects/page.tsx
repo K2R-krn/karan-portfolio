@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Bar from "@/components/Bar";
 import {
   fullName,
-  menuAway,
   projectRows,
   projectsDescription,
   projectsHeading,
@@ -24,13 +24,7 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <div className={styles.page}>
-      <nav className={styles.bar}>
-        {menuAway.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <Bar />
 
       <main className={styles.main}>
         <h1 className={`dim ${styles.title}`}>{projectsHeading}</h1>

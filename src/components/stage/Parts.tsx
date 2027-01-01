@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { menuAway } from "@/content";
 import type { StageBlock, StageHold, StagePart, StageStep } from "@/content";
 import styles from "./stage.module.css";
 
@@ -27,19 +26,6 @@ export function Parts<S extends string>({
         ),
       )}
     </main>
-  );
-}
-
-/** The site's own menu, at the top of the page. Every link goes back home. */
-export function Bar() {
-  return (
-    <nav className={styles.bar}>
-      {menuAway.map((item) => (
-        <Link key={item.href} href={item.href}>
-          {item.label}
-        </Link>
-      ))}
-    </nav>
   );
 }
 

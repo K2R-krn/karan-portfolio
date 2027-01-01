@@ -1,0 +1,52 @@
+/* The big word a visitor can type over, with the text cursor after it: the
+   404 on the page for a wrong address, and the empty word on the screen for
+   jumping to a page. It wears the weight, letter spacing and off-white of the
+   home page's name, which keeps its own styles.
+
+   Nothing under the word may move while somebody types, so the word has a box
+   of its own, as tall as the word ever needs, and is laid in it rather than
+   taking room: a word drawn smaller leaves everything below it exactly where
+   it was. The box is huge, but never taller than the room left for it, so a
+   wide, short window gets a smaller word rather than a cut one. */
+
+.box {
+  --big: min(44vw, 34vh);
+  position: relative;
+  height: calc(var(--big) * 0.86);
+  user-select: none;
+}
+
+/* The word itself, standing on the foot of its box. A word too wide for the
+   page is drawn smaller than this, never wider; the component measures it. */
+.big {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: var(--big);
+  font-weight: 500;
+  letter-spacing: -0.057em;
+  line-height: 0.8;
+  white-space: nowrap;
+  padding-bottom: 0.06em;
+}
+
+/* The text cursor after it, as after the name. It waits half a second before
+   its first dark step, which is how long it stays lit after a key: the typing
+   starts the animation over on every one. With reduced motion it stops
+   blinking and stays where it is: the base stylesheet turns the animation
+   off, and the cursor is lit when it is still. */
+.caret {
+  display: inline-block;
+  width: 0.062em;
+  height: 0.86em;
+  margin-left: 0.075em;
+  vertical-align: -0.13em;
+  background: #ff5a1f;
+  animation: blink 1.1s steps(1) 0.5s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

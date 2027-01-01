@@ -7,3 +7,4 @@ export * from "./work";
 export * from "./research";
 export * from "./about";
 export * from "./lost";
+export * from "./jump";

@@ -16,39 +16,6 @@
   --hold: 80px;
 }
 
-/* ---- The bar at the top ---- */
-
-/* Fixed, because the words scroll underneath it. The gradient behind it is
-   what keeps them from showing through. */
-.bar {
-  position: fixed;
-  z-index: 20;
-  inset: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px var(--pad);
-  font-weight: 500;
-  font-size: 17px;
-}
-
-.bar::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 -14px;
-  background: linear-gradient(#000 68%, transparent);
-}
-
-.bar a {
-  text-decoration: none;
-  padding: 8px 0;
-}
-
-.bar a:hover {
-  text-decoration: underline;
-}
-
 /* ---- The drawing ---- */
 
 /* Over the page, and out of the way of everything: it takes no clicks, no

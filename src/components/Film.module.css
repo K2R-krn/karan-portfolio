@@ -88,8 +88,24 @@
   letter-spacing: -0.03em;
 }
 
-.edge p:last-child {
+.edge .now {
   grid-column: 4;
+}
+
+/* The way into the screen for jumping to a page. The line that teaches the
+   key has the room for it on a wide screen, so this shows only where that
+   line is hidden. The button's padding is only there to be tapped, so the
+   matching negative margin takes it back out of the layout: the row costs
+   one line, which is all it may move the name above it by. */
+.way {
+  display: none;
+  margin: -8px 0;
+}
+
+.way button {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
 
 /* The line under the name. The list of words is laid over it, so this cell
@@ -118,8 +134,13 @@
   }
 
   .edge h1,
-  .edge p:last-child {
+  .edge .now,
+  .way {
     grid-column: 1;
+  }
+
+  .way {
+    display: block;
   }
 
   .aside {

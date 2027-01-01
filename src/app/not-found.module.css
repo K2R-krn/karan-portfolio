@@ -1,10 +1,8 @@
 /* The page for a wrong address. One black screen, in the type, greys and
-   spacing of the other inner pages. The big word wears the home page's name
-   sizes, written again here so the home page's own styles are untouched.
+   spacing of the other inner pages.
 
    A visitor can type over the big word, so nothing under it may move while
-   they do: the word has a box of its own, as tall as 404 is and no taller,
-   and the line under it keeps room for the longest thing it can say. */
+   they do: the line under it keeps room for the longest thing it can say. */
 
 /* At least a window tall, and never taller than it has to be: a very short
    window scrolls rather than cutting anything off. */
@@ -13,25 +11,6 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-}
-
-/* ---- The bar at the top, as on /contact and the project pages ---- */
-
-.bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px var(--pad);
-  font-weight: 500;
-}
-
-.bar a {
-  text-decoration: none;
-  padding: 8px 0;
-}
-
-.bar a:hover {
-  text-decoration: underline;
 }
 
 /* ---- The screen ----
@@ -53,58 +32,15 @@
 }
 
 /* The heading and the line under it keep to a comfortable measure. The big
-   word over them does not: it has the whole page, less its padding. */
+   word over them does not: it has the whole page, less its padding. The word
+   itself, its box and its cursor are in Word.module.css, which the screen for
+   jumping to a page shares. */
 .top > * {
   max-width: 34em;
 }
 
-/* The room the big word has, which is the room 404 itself needs: its line,
-   0.8 of its size, and the step under it. The word is laid in this box and
-   takes none of its own, so a word drawn smaller leaves everything below it
-   exactly where it was. It is huge, but never taller than the room left for
-   it, so a wide, short window gets a smaller word rather than a cut one. */
-.code {
-  --big: min(44vw, 34vh);
-  position: relative;
+.top > .code {
   max-width: none;
-  height: calc(var(--big) * 0.86);
-  user-select: none;
-}
-
-/* The word itself: the weight, letter spacing and off-white of the home
-   page's name, standing on the foot of its box. A word too wide for the
-   page is drawn smaller than this, never wider; the typing measures it. */
-.big {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  font-size: var(--big);
-  font-weight: 500;
-  letter-spacing: -0.057em;
-  line-height: 0.8;
-  white-space: nowrap;
-  padding-bottom: 0.06em;
-}
-
-/* The text cursor after it, as after the name. It waits half a second before
-   its first dark step, which is how long it stays lit after a key: the
-   typing starts the animation over on every one. With reduced motion it
-   stops blinking and stays where it is: the base stylesheet turns the
-   animation off, and the cursor is lit when it is still. */
-.caret {
-  display: inline-block;
-  width: 0.062em;
-  height: 0.86em;
-  margin-left: 0.075em;
-  vertical-align: -0.13em;
-  background: #ff5a1f;
-  animation: blink 1.1s steps(1) 0.5s infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 
 /* ---- The line that says how to type, and the list of pages ----

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { fullName, lostPage, menuAway } from "@/content";
+import Bar from "@/components/Bar";
+import { fullName, lostPage } from "@/content";
 import Lost from "./Lost";
 import styles from "./not-found.module.css";
 
@@ -18,13 +18,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className={styles.page}>
-      <nav className={styles.bar}>
-        {menuAway.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <Bar />
 
       <main className={styles.main}>
         <Lost>

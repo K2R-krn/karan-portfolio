@@ -32,25 +32,6 @@
   --detail-out: 120ms;
 }
 
-/* ---- The bar at the top, as on a project page ---- */
-
-.bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px var(--pad);
-  font-weight: 500;
-}
-
-.bar a {
-  text-decoration: none;
-  padding: 8px 0;
-}
-
-.bar a:hover {
-  text-decoration: underline;
-}
-
 /* ---- The page ---- */
 
 .main {

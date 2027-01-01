@@ -10,6 +10,7 @@ import {
   LIMIT,
   STEP,
   TYPES,
+  taken,
 } from "@/lib/typing";
 
 /**
@@ -31,16 +32,37 @@ export type Typing = {
   readonly lost: boolean;
 };
 
+/** Everything a page can hand the keys beyond its own big word. */
+export type Keys = {
+  /** Rows only this page knows, such as home away from the home page. */
+  readonly extra?: readonly TypedWord[];
+  /** Called after every key that lands, so the cursor can stay lit. */
+  readonly beat?: () => void;
+  /**
+   * Opens what Enter found. The default opens the row's own page; a screen
+   * laid over a page, which has to wait for the new one and then close,
+   * takes it over with this.
+   */
+  readonly go?: (row: TypedWord) => void;
+  /**
+   * What Escape does. By default the visitor's word goes and the page's own
+   * word types itself back. A screen that is itself closed by Escape hands
+   * the key back to the browser with "page".
+   */
+  readonly escape?: "word" | "page";
+  /**
+   * True where this typing lives on a screen laid over the page, rather than
+   * on the page itself: then it hears only the keys pressed on that screen,
+   * and the page under it hears none.
+   */
+  readonly above?: boolean;
+};
+
 /**
- * @param word  The page's own big word, which the first letter replaces.
- * @param extra Rows only this page knows, such as home on the 404 page.
- * @param beat  Called after every key that lands, so the cursor can stay lit.
+ * @param word The page's own big word, which the first letter replaces. The
+ *             empty word belongs to a screen that starts with nothing up.
  */
-export default function useTyping(
-  word: string,
-  extra: readonly TypedWord[],
-  beat?: () => void,
-): Typing {
+export default function useTyping(word: string, keys: Keys = {}): Typing {
   const [state, setState] = useState<Typing>({
     shown: word,
     used: false,
@@ -51,10 +73,10 @@ export default function useTyping(
   /* The effect below owns the keyboard and runs once, so everything it needs
      from a render reaches it through this. */
   const router = useRouter();
-  const from = useRef({ word, extra, beat, router });
+  const from = useRef({ word, keys, router });
   useEffect(() => {
-    from.current = { word, extra, beat, router };
-  }, [word, extra, beat, router]);
+    from.current = { word, keys, router };
+  });
 
   useEffect(() => {
     const own = from.current.word;
@@ -62,8 +84,12 @@ export default function useTyping(
 
     /* The word as the keys leave it. The state above follows it. */
     let text = own;
-    /* True while the visitor's own word is up there. */
+    /* True while the visitor's own word is up there, and owns Enter. Tab
+       hands Enter back and turns this off; the word stays where it is. */
     let used = false;
+    /* True while the word up there is the visitor's and not the page's own,
+       whoever owns Enter. Escape goes by this, so it still works after Tab. */
+    let mine = false;
     /* True once a letter has been typed. Until then the next letter takes
        the place of whatever is left of the page's own word. */
     let letter = false;
@@ -105,6 +131,7 @@ export default function useTyping(
     const rest = () => {
       wait();
       used = false;
+      mine = false;
       letter = false;
       retype();
     };
@@ -112,7 +139,7 @@ export default function useTyping(
     /** What the word up there means now. */
     const read = () => {
       wait();
-      const hit = look(text, from.current.extra);
+      const hit = look(text, from.current.keys.extra);
       show(hit);
       if (!hit && text.trim().length >= GIVE_UP_FROM) {
         late = setTimeout(() => {
@@ -124,10 +151,15 @@ export default function useTyping(
 
     /** Enter: open what the word found, or admit the word is unknown. */
     const enter = () => {
-      const hit = look(text, from.current.extra);
+      const hit = look(text, from.current.keys.extra);
       if (!hit) {
         wait();
         if (text.trim()) show(null, true);
+        return;
+      }
+      const go = from.current.keys.go;
+      if (go) {
+        go(hit.row);
         return;
       }
       /* The list of words is already on the page, so it opens nothing. */
@@ -137,6 +169,8 @@ export default function useTyping(
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.isComposing || event.keyCode === 229) return;
+      /* A screen over the page owns the keys while it is up. */
+      if (taken(event, from.current.keys.above)) return;
       const k = event.key;
 
       if (k === "Enter") {
@@ -149,7 +183,8 @@ export default function useTyping(
       }
 
       if (k === "Escape") {
-        if (!used) return;
+        if (from.current.keys.escape === "page") return;
+        if (!mine) return;
         event.preventDefault();
         rest();
         return;
@@ -184,7 +219,8 @@ export default function useTyping(
         if (text.length < LIMIT) text = text + k;
       }
       used = true;
-      from.current.beat?.();
+      mine = true;
+      from.current.keys.beat?.();
       read();
     };
 

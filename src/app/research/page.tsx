@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Bar, Parts } from "@/components/stage/Parts";
+import Bar from "@/components/Bar";
+import { Parts } from "@/components/stage/Parts";
 import { fullName, research } from "@/content";
 import stage from "@/components/stage/stage.module.css";
 import styles from "./page.module.css";
@@ -21,7 +22,7 @@ export default function ResearchPage() {
     <div className={`${stage.page} ${styles.page}`}>
       {/* First, so the stage can take the page root from its own parent. */}
       <ResearchStage />
-      <Bar />
+      <Bar fixed />
       <Parts parts={research.parts} />
     </div>
   );

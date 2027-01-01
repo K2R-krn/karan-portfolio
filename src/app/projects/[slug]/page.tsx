@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Bar from "@/components/Bar";
 import {
   fullName,
   lostPage,
-  menuAway,
   projectPage,
   projects,
   readView,
@@ -48,13 +48,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <nav className={styles.bar}>
-        {menuAway.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <Bar />
 
       <main>
         <header className={`${styles.head} ${styles[project.colour]}`}>

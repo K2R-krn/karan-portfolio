@@ -1,0 +1,211 @@
+/* The screen for jumping to any page: one full black screen laid over
+   whatever page a visitor is on, in the type, greys and spacing of the page
+   for a wrong address. It is a modal dialog, so the page behind it cannot be
+   reached by Tab, by a click or by a screen reader.
+
+   Nothing under the big word may move while somebody types, so the line under
+   it keeps room for the longest thing it can say, exactly as the 404 page
+   does. */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  /* A short window scrolls the screen rather than cutting an option off. */
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--ink);
+  animation: show 0.12s;
+  /* The screen holds the focus itself, so the keys reach the word rather than
+     Close. A ring around the whole screen would say nothing, so there is
+     none; Close and every link keep theirs. The base stylesheet's ring is
+     for what a visitor moves to, so it is turned off here as well. */
+  outline: none;
+}
+
+.screen:focus-visible {
+  outline: none;
+}
+
+/* The page behind is covered by the screen itself, so this is only what
+   shows past it while the window is being resized. */
+.screen::backdrop {
+  background: #000;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Close, at the top right, where the bar's Menu item was ---- */
+
+.head {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px var(--pad);
+  font-weight: 500;
+}
+
+/* ---- The screen ----
+   The big word, the line that says what to do, and every page: one group, in
+   the middle of what Close leaves. */
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(28px, 5vh, 56px);
+  padding: clamp(24px, 6vh, 72px) var(--pad) var(--pad);
+}
+
+/* Where there is a touch screen and no mouse there is nothing to type on, so
+   an empty word is only room taken from the list: it stays away until
+   somebody types. */
+@media (hover: none) and (pointer: coarse) {
+  .bare {
+    display: none;
+  }
+}
+
+/* ---- The line that says how to get anywhere, and the pages ---- */
+
+.low {
+  display: grid;
+  gap: clamp(14px, 2.4vh, 26px);
+}
+
+/* Bigger than the words around it, and in the off-white, not the grey: it is
+   the one instruction on the screen. Whatever it says is laid in the same cell
+   as the longest line it can hold, which keeps the room unseen. */
+.how {
+  display: grid;
+  max-width: 24em;
+  font-size: clamp(19px, 1.7vw, 25px);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.how > span {
+  grid-area: 1 / 1;
+}
+
+.room {
+  visibility: hidden;
+}
+
+.touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}
+
+/* ---- Every page, in two labelled groups ----
+   The look of the row of links on the page for a wrong address. A label sits
+   beside its row, and the row comes down onto a second or third line on a
+   narrow phone; it may never reach past the side of the screen. A word goes
+   dim while another one is being typed, which is a colour and nothing else,
+   so the rows stay where they are. */
+
+.set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 22px;
+}
+
+.label {
+  flex: none;
+  padding: 10px 0;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.ways a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+/* A finger needs more to aim at than a mouse does. */
+@media (hover: none) and (pointer: coarse) {
+  .low {
+    gap: clamp(18px, 3vh, 30px);
+  }
+
+  .ways {
+    gap: 0 26px;
+  }
+
+  .ways a,
+  .label {
+    padding: 14px 0;
+  }
+}
+
+/* ---- The way in, in every bar and on the home page's first screen ---- */
+
+/* A button that reads as the links beside it. */
+.go {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.go:hover,
+.shut:hover {
+  text-decoration: underline;
+}
+
+.shut {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+/* The key that opens it, taught only where there is one to press, and only
+   where the bar has room for it. */
+.key {
+  margin-left: 0.4em;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 479px) {
+  .key {
+    display: none;
+  }
+}

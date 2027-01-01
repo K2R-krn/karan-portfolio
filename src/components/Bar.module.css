@@ -1,0 +1,68 @@
+/* The bar at the top of every page but the home page: the site's four menu
+   items, then the way into the screen for jumping to a page. One of it, so
+   the items, the shorter name on a narrow screen and the key hint are
+   written once.
+
+   The pages that scroll under their bar take the fixed one, which carries the
+   fade that keeps its words readable as the page passes beneath. */
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px var(--pad);
+  font-weight: 500;
+}
+
+.bar a {
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Fixed, where the words scroll underneath ---- */
+
+.fixed {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  font-size: 17px;
+}
+
+.fixed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -14px;
+  background: linear-gradient(#000 68%, transparent);
+}
+
+/* ---- The name, cut down where five items have to share a phone ----
+   The long name is still there, unseen, so a screen reader hears it whole. */
+
+.short {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .bar {
+    gap: 10px;
+  }
+
+  .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .short {
+    display: inline;
+  }
+}

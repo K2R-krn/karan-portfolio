@@ -8,6 +8,16 @@ export type Link = {
   readonly href: string;
 };
 
+/**
+ * One item of the bar at the top of an inner page: a link, with the shorter
+ * label a narrow screen shows in its place. A screen reader hears the long
+ * one either way.
+ */
+export type BarItem = Link & {
+  /** Null where the label is short enough already. */
+  readonly short: string | null;
+};
+
 /** A sentence that ends in a link, as in "…on MIMIC-III. Read it at Springer". */
 export type Line = {
   readonly text: string;
@@ -111,6 +121,15 @@ export type Invite = {
 };
 
 /**
+ * The one line that says how to use a screen: with a keyboard, or where
+ * there is a touch screen and no mouse.
+ */
+export type Ask = {
+  readonly keys: string;
+  readonly touch: string;
+};
+
+/**
  * Everything the page for a wrong address says. The big word is hidden from
  * a screen reader, which hears the heading and then the replies instead.
  * The row of pages under it is the list of words a visitor can type, so it
@@ -130,6 +149,35 @@ export type LostPage = {
   readonly replies: Replies;
   /** For the browser tab and for search results. */
   readonly description: string;
+};
+
+/** One labelled group of pages on the screen for jumping to a page. */
+export type JumpGroup = {
+  /** Ties the group's label to its own list, for a screen reader. */
+  readonly id: string;
+  readonly label: string;
+  readonly ways: readonly Link[];
+};
+
+/**
+ * Everything the screen for jumping to a page says. It is laid over whatever
+ * page a visitor is on, so the pages it lists and the lines it says while
+ * somebody types are the ones the page for a wrong address already has.
+ */
+export type JumpScreen = {
+  /** The word in every bar, and on the home page's first screen. */
+  readonly name: string;
+  /** The key that opens it, shown dim after that word. */
+  readonly key: string;
+  /** What a screen reader hears the screen called. */
+  readonly title: string;
+  /** The button at the top right. */
+  readonly close: string;
+  /** The line that says how to get anywhere from here. */
+  readonly how: Ask;
+  readonly groups: readonly JumpGroup[];
+  /** What that line says instead while a visitor is typing. */
+  readonly replies: Replies;
 };
 
 export type Before = {
