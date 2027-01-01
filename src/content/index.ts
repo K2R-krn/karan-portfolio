@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./home";
+export * from "./words";
 export * from "./contact";
 export * from "./projects";
 export * from "./work";

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { hero, projects } from "@/content";
+import { hero, projects, replies, wordList, wordListName } from "@/content";
+import { look, type Match } from "@/lib/match";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
@@ -43,6 +45,21 @@ function between(from: Rect, to: Rect, t: number, opening: boolean): Rect {
 const TYPES = /^[\p{L}\p{N}.!?&+-]$/u;
 
 /**
+ * How long the name waits before it types itself back, counted from the last
+ * key: longer when there is a page to open, so there is time to read the line
+ * and press Enter.
+ */
+const STAY_FOUND = 8000;
+const STAY = 4000;
+
+/**
+ * How long a visitor has to stop typing before the line admits it doesn't
+ * know the word. Short words say nothing, so nothing flashes mid-word.
+ */
+const GIVE_UP = 700;
+const GIVE_UP_FROM = 3;
+
+/**
  * Hides the name before the first paint, so it cannot flash in full and
  * vanish as the typing starts. It stays in the served HTML either way, and
  * the film puts it back if this page was opened part way down.
@@ -64,10 +81,20 @@ export default function Film() {
   const typedRef = useRef<HTMLSpanElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
+  const listRef = useRef<HTMLParagraphElement>(null);
+  const afterRef = useRef<HTMLParagraphElement>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
   const jobs = useRef<(HTMLElement | null)[]>([]);
   const cards = useRef<(HTMLElement | null)[]>([]);
   const slots = useRef<(HTMLElement | null)[]>([]);
+
+  /* The router is read on Enter only. Holding it in a ref keeps it out of the
+     effect below, which must run once: it owns the film's own styles. */
+  const router = useRouter();
+  const routerRef = useRef(router);
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
 
   const setJob = (i: number) => (el: HTMLElement | null) => {
     jobs.current[i] = el;
@@ -88,8 +115,11 @@ export default function Film() {
     const typed = typedRef.current;
     const caret = caretRef.current;
     const hint = hintRef.current;
+    const list = listRef.current;
+    const after = afterRef.current;
     const tag = tagRef.current;
-    if (!film || !pin || !win || !screen || !word || !typed || !caret || !hint || !tag) return;
+    if (!film || !pin || !win || !screen || !word || !typed || !caret) return;
+    if (!hint || !list || !after || !tag) return;
 
     const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const links = Array.from(
@@ -240,9 +270,15 @@ export default function Film() {
 
     const NAME = hero.word;
     let text = typed.textContent ?? NAME;
+    /* True while a visitor's own word is up there, being typed. */
     let used = false;
+    /* True while the list of words stands in for the line under the name. */
+    let listed = false;
+    /* What the word means right now, as the matcher reads it. */
+    let hit: Match | null = null;
     let auto: ReturnType<typeof setInterval> | null = null;
     let rest: ReturnType<typeof setTimeout> | null = null;
+    let late: ReturnType<typeof setTimeout> | null = null;
     let opening: ReturnType<typeof setTimeout> | null = null;
 
     const put = (t: string) => {
@@ -250,6 +286,12 @@ export default function Film() {
       typed.textContent = t;
       busy = performance.now();
       sizeWord();
+    };
+
+    /* Setting the same words again would make a screen reader say them
+       twice, so the line is only written when it really changes. */
+    const say = (line: string) => {
+      if (hint.textContent !== line) hint.textContent = line;
     };
 
     const retype = () => {
@@ -268,15 +310,135 @@ export default function Film() {
       }, 95);
     };
 
+    /* The list of words takes the line's place without moving anything: it
+       is laid over the line, and the line keeps its room. */
+    const showList = (on: boolean) => {
+      if (listed === on) return;
+      listed = on;
+      /* The list waits for Escape, a new word or a scroll, so the timer the
+         last key set must not close it under us. */
+      if (on) {
+        if (rest) clearTimeout(rest);
+        if (late) clearTimeout(late);
+        rest = null;
+        late = null;
+      }
+      list.hidden = !on;
+      hint.style.visibility = on ? "hidden" : "";
+      after.style.visibility = on ? "hidden" : "";
+    };
+
+    /** Ends the typing: the name types itself back and the line rests. */
+    const stop = () => {
+      if (rest) clearTimeout(rest);
+      if (late) clearTimeout(late);
+      rest = null;
+      late = null;
+      used = false;
+      hit = null;
+      showList(false);
+      say(replies.rest);
+      retype();
+    };
+
+    /** What the line says about the word that is up there now. */
+    const read = () => {
+      hit = look(text);
+      /* A page to open is worth reading, so the name waits longer for one. */
+      let stay = STAY;
+      if (!hit) {
+        say(replies.typing);
+        if (text.trim().length >= GIVE_UP_FROM) {
+          late = setTimeout(() => say(replies.unknown), GIVE_UP);
+        }
+      } else if (hit.row.kind === "help") {
+        if (hit.how === "exact") showList(true);
+        else say(replies.list);
+      } else if (hit.row.kind === "resume") {
+        say(replies.resume);
+        stay = STAY_FOUND;
+      } else {
+        say(
+          hit.how === "typo"
+            ? replies.guess(hit.row.name)
+            : replies.found(hit.row.name),
+        );
+        stay = STAY_FOUND;
+      }
+      /* The list stays until Escape, a new word, or scrolling away. */
+      if (!listed) rest = setTimeout(stop, stay);
+    };
+
+    /** Enter: open what the word found, or admit the word is unknown. */
+    const enter = () => {
+      if (!hit) {
+        if (late) clearTimeout(late);
+        late = null;
+        say(replies.unknown);
+        return;
+      }
+      if (hit.row.kind === "help") {
+        showList(true);
+        return;
+      }
+      if (hit.row.href) routerRef.current.push(hit.row.href);
+    };
+
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.isComposing || event.keyCode === 229) return;
       if (scrollY > innerHeight * 0.3) return;
       const k = event.key;
-      if (k === "Backspace") event.preventDefault();
+
+      if (k === "Enter") {
+        /* Nobody has typed: Enter keeps its normal job on links and buttons. */
+        if (!used) return;
+        /* The word owns Enter now, even if a link still has the focus. */
+        event.preventDefault();
+        if (!event.repeat) enter();
+        return;
+      }
+
+      if (k === "Escape") {
+        if (!used && !listed) return;
+        event.preventDefault();
+        stop();
+        return;
+      }
+
+      /* Tab hands Enter back to the focused link, and leaves the list up so
+         it can be walked through. */
+      if (k === "Tab") {
+        if (!used) return;
+        if (rest) clearTimeout(rest);
+        if (late) clearTimeout(late);
+        rest = null;
+        late = null;
+        used = false;
+        hit = null;
+        if (!listed) {
+          say(replies.rest);
+          retype();
+        }
+        return;
+      }
+
+      /* A space is a letter inside a word, and the page's own key outside one. */
+      const space = k === " ";
+      if (space && !used) return;
+      if (k === "Backspace" || space) event.preventDefault();
       else if (!TYPES.test(k)) return;
 
       if (auto) clearInterval(auto);
+      /* A key in the first half second beats the opening effect to it. */
+      if (opening) clearTimeout(opening);
+      opening = null;
       if (rest) clearTimeout(rest);
+      if (late) clearTimeout(late);
+      rest = null;
+      late = null;
+      /* Any new word closes the list. */
+      showList(false);
       if (k === "Backspace") {
         put(text.slice(0, -1));
       } else {
@@ -284,12 +446,12 @@ export default function Film() {
         if (text.length < 12) put(text + k);
       }
       used = true;
-      hint.textContent = hero.hintTyping;
-      rest = setTimeout(() => {
-        hint.textContent = hero.hint;
-        used = false;
-        retype();
-      }, 2600);
+      read();
+    };
+
+    /* Scrolling away from the first screen puts the name back. */
+    const onScroll = () => {
+      if (listed && scrollY > innerHeight * 0.3) stop();
     };
 
     /* ---- Setup ---- */
@@ -297,6 +459,7 @@ export default function Film() {
     measure();
     addEventListener("resize", measure);
     addEventListener("keydown", onKey);
+    addEventListener("scroll", onScroll, { passive: true });
     document.fonts?.ready.then(() => {
       if (live) measure();
     });
@@ -319,8 +482,10 @@ export default function Film() {
       cancelAnimationFrame(raf);
       removeEventListener("resize", measure);
       removeEventListener("keydown", onKey);
+      removeEventListener("scroll", onScroll);
       if (auto) clearInterval(auto);
       if (rest) clearTimeout(rest);
+      if (late) clearTimeout(late);
       if (opening) clearTimeout(opening);
       for (const l of links) l.style.color = "";
       caret.style.background = "";
@@ -344,10 +509,24 @@ export default function Film() {
           </div>
           <div className={styles.edge}>
             <h1>{hero.intro}</h1>
-            <p className={`dim ${styles.hint}`} ref={hintRef}>
-              {hero.hint}
-            </p>
-            <p>
+            {/* The line under the name, and the list of words laid over it.
+                The list takes no room of its own, so showing it moves
+                nothing. */}
+            <div className={styles.aside} aria-live="polite">
+              <p className="dim" ref={hintRef}>
+                {replies.rest}
+              </p>
+              <p className={styles.list} ref={listRef} hidden>
+                <span className="dim">{wordListName}: </span>
+                {wordList.map((way, i) => (
+                  <span key={way.href}>
+                    {i ? ", " : ""}
+                    <Link href={way.href}>{way.label}</Link>
+                  </span>
+                ))}
+              </p>
+            </div>
+            <p ref={afterRef}>
               {hero.status}{" "}
               <Link className={styles.source} href={hero.about.href}>
                 {hero.about.label}

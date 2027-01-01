@@ -92,8 +92,24 @@
   grid-column: 4;
 }
 
-.hint {
+/* The line under the name. The list of words is laid over it, so this cell
+   is what the list is measured from. */
+.aside {
   grid-column: 3;
+  position: relative;
+}
+
+/* The list of words: plain wrapping text, no box. It is laid over the line
+   under the name and takes no room of its own, so showing and hiding it
+   leaves the name, the cursor and the rest of the text where they were. It
+   spans the last two columns, so it never runs past the bottom of the
+   screen; the status line beside it steps aside while the list is up. */
+.list {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(200% + var(--pad));
+  line-height: 1.5;
 }
 
 @media (max-width: 800px) {
@@ -106,7 +122,7 @@
     grid-column: 1;
   }
 
-  .hint {
+  .aside {
     display: none;
   }
 }

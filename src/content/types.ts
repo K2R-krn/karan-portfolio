@@ -131,12 +131,51 @@ export type Hero = {
   readonly word: string;
   readonly intro: string;
   readonly status: string;
-  /** Under the name, while the name is the name. */
-  readonly hint: string;
-  /** Under the name, while a visitor's own word is up there. */
-  readonly hintTyping: string;
   /** The small link to the about page, after the status line. */
   readonly about: Link;
+};
+
+/* ---- Words visitors can type over the name ---- */
+
+/** What a row of the typing list does when it is opened. */
+export type WordKind =
+  /** Opens one of the site's pages. */
+  | "page"
+  /** The résumé words. There is no page for them yet. */
+  | "resume"
+  /** The list of words itself, which opens no page. */
+  | "help";
+
+/**
+ * One row of the typing list: the words a visitor can type for it, the page
+ * they open, and the name the line under the name uses for it.
+ */
+export type TypedWord = {
+  /** The page's own name, as the line under the name says it. */
+  readonly name: string;
+  /** Where it opens. Null for the list of words. */
+  readonly href: string | null;
+  readonly kind: WordKind;
+  /** Everything a visitor can type for it. The first is the plain word. */
+  readonly words: readonly string[];
+};
+
+/** Everything the line under the name can say. */
+export type Replies = {
+  /** While the name is the name. */
+  readonly rest: string;
+  /** While a visitor's word is up there and nothing matches it yet. */
+  readonly typing: string;
+  /** The word is one of a page's own, or the start of one. */
+  readonly found: (name: string) => string;
+  /** The word is a small typo of one of a page's own. */
+  readonly guess: (name: string) => string;
+  /** Any of the résumé words. */
+  readonly resume: string;
+  /** The start of a word for the list, or a typo of one. */
+  readonly list: string;
+  /** Nothing matches, and the visitor has stopped typing. */
+  readonly unknown: string;
 };
 
 /* ---- The pages that are scrolled one step at a time ---- */
