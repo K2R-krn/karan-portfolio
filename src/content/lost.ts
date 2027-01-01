@@ -1,22 +1,44 @@
-import { hero } from "./home";
-import { allProjects, projectsHeading } from "./projects";
-import type { LostPage } from "./types";
+import type { Link, LostPage, TypedWord } from "./types";
+import { replies, wordList } from "./words";
 
 /**
  * The page for a wrong address, shown for any address the site has no page
- * for. The three ways out are not written again here: Projects is the
- * heading and the address the projects list already has, and About me is
- * the link the home page's first screen already carries.
+ * for. Its replies are the ones the home page uses, with the two that point
+ * at the list written again: here the list is always on the page, so there
+ * is nothing to press Enter for.
  */
 export const lostPage: LostPage = {
   name: "Page not found",
   code: "404",
   heading: "There's no page here.",
   lead: "The link may be old, or have a typo.",
-  ways: [
-    { label: "Home", href: "/" },
-    { label: projectsHeading, href: allProjects.href },
-    hero.about,
-  ],
+  how: {
+    before: "Type where you want to go. Try ",
+    word: "work",
+    after: ", then press Enter.",
+    touch: "Tap where you want to go.",
+  },
+  replies: {
+    ...replies,
+    list: "Every page is in the list below.",
+    unknown: "I don't know that one yet. Every page is in the list below.",
+  },
   description: "No page at this address.",
 };
+
+/**
+ * The words this page knows and the home page has no use for. Typing over
+ * the name on the home page is already on the home page, so "home" only
+ * means anything from somewhere else.
+ */
+export const lostWords: readonly TypedWord[] = [
+  { name: "Home", href: "/", kind: "page", words: ["home"] },
+];
+
+/** Every page a visitor can type here: this page's own word, then the rest. */
+export const lostList: readonly Link[] = [
+  ...lostWords.flatMap((row) =>
+    row.href ? [{ label: row.words[0], href: row.href }] : [],
+  ),
+  ...wordList,
+];

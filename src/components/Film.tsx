@@ -5,6 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { hero, projects, replies, wordList, wordListName } from "@/content";
 import { look, type Match } from "@/lib/match";
+import {
+  GIVE_UP,
+  GIVE_UP_FROM,
+  LIMIT,
+  LIT,
+  STEP,
+  TYPES,
+} from "@/lib/typing";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
@@ -41,9 +49,6 @@ function between(from: Rect, to: Rect, t: number, opening: boolean): Rect {
   ];
 }
 
-/** The keys that type over the name. Everything else is left to the browser. */
-const TYPES = /^[\p{L}\p{N}.!?&+-]$/u;
-
 /**
  * How long the name waits before it types itself back, counted from the last
  * key: longer when there is a page to open, so there is time to read the line
@@ -51,13 +56,6 @@ const TYPES = /^[\p{L}\p{N}.!?&+-]$/u;
  */
 const STAY_FOUND = 8000;
 const STAY = 4000;
-
-/**
- * How long a visitor has to stop typing before the line admits it doesn't
- * know the word. Short words say nothing, so nothing flashes mid-word.
- */
-const GIVE_UP = 700;
-const GIVE_UP_FROM = 3;
 
 /**
  * Hides the name before the first paint, so it cannot flash in full and
@@ -200,7 +198,7 @@ export default function Film() {
       const heroA = 1 - seg(T, A + 0.25, A + 0.6);
 
       if (T <= A) {
-        if (!calm && now - busy > 500) blink = now % 1100 < 620 ? 1 : 0;
+        if (!calm && now - busy > LIT) blink = now % 1100 < 620 ? 1 : 0;
       } else {
         const u = T - A;
         const i = Math.min(4, Math.floor(u / LEN));
@@ -307,7 +305,7 @@ export default function Film() {
           return;
         }
         put(NAME.slice(0, text.length + 1));
-      }, 95);
+      }, STEP);
     };
 
     /* The list of words takes the line's place without moving anything: it
@@ -443,7 +441,7 @@ export default function Film() {
         put(text.slice(0, -1));
       } else {
         if (!used || text === NAME) text = "";
-        if (text.length < 12) put(text + k);
+        if (text.length < LIMIT) put(text + k);
       }
       used = true;
       read();

@@ -80,12 +80,19 @@ export function mistakes(a: string, b: string, cap: number): number {
  * The page a visitor's word means, or null. Tried in order: the exact word,
  * then the start of one from two letters, then a small typo. The order of
  * the list decides every tie.
+ *
+ * A page may hand in rows of its own, which go before the list: the 404 page
+ * knows the word home, which the home page itself has no use for.
  */
-export function look(typed: string): Match | null {
+export function look(
+  typed: string,
+  extra: readonly TypedWord[] = [],
+): Match | null {
   const word = plain(typed);
   if (!word) return null;
+  const rows = extra.length ? [...extra, ...typedWords] : typedWords;
 
-  for (const row of typedWords) {
+  for (const row of rows) {
     for (const own of row.words) {
       if (plain(own) === word) return { row, how: "exact" };
     }
@@ -95,7 +102,7 @@ export function look(typed: string): Match | null {
     /* "wo" means work, not the start of "work samples". A listed word of
        two words is only reached by typing a space of your own. */
     const spaced = word.includes(" ");
-    for (const row of typedWords) {
+    for (const row of rows) {
       for (const own of row.words) {
         const theirs = plain(own);
         if (!spaced && theirs.includes(" ")) continue;
@@ -108,7 +115,7 @@ export function look(typed: string): Match | null {
   if (cap) {
     let best: Match | null = null;
     let fewest = cap + 1;
-    for (const row of typedWords) {
+    for (const row of rows) {
       for (const own of row.words) {
         const theirs = plain(own);
         if (theirs.length < LONG) continue;

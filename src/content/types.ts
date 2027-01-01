@@ -99,10 +99,22 @@ export type ContactPage = {
 };
 
 /**
- * Everything the page for a wrong address says. The big word is only
- * something to look at, so it is hidden from a screen reader and the
- * heading is what it hears first. The three ways out are the addresses
- * already kept for the home page, the projects list and the about page.
+ * The line that tells a visitor the big word can be typed over, with one
+ * word of it set apart as the example. The example is not a link.
+ */
+export type Invite = {
+  readonly before: string;
+  readonly word: string;
+  readonly after: string;
+  /** The same line where there is a touch screen and no keyboard. */
+  readonly touch: string;
+};
+
+/**
+ * Everything the page for a wrong address says. The big word is hidden from
+ * a screen reader, which hears the heading and then the replies instead.
+ * The row of pages under it is the list of words a visitor can type, so it
+ * is not written again here.
  */
 export type LostPage = {
   /** The short words for the browser tab, as on the other pages. */
@@ -112,8 +124,10 @@ export type LostPage = {
   readonly heading: string;
   /** The dim line under the heading. */
   readonly lead: string;
-  /** The one row of ways out, under the heading. */
-  readonly ways: readonly Link[];
+  /** The line that says how to get anywhere from here. */
+  readonly how: Invite;
+  /** What that line says instead while a visitor is typing. */
+  readonly replies: Replies;
   /** For the browser tab and for search results. */
   readonly description: string;
 };
