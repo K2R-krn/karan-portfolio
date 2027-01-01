@@ -1,0 +1,32 @@
+/* The flat colour a typed page grows out of: one rectangle, clipped to the
+   text cursor and then to the whole window.
+
+   It is a popover, not a plain layer, because the screen for jumping to a
+   page is a modal dialog in the browser's top layer, which no z-index can
+   reach: a popover shown after that dialog lies above it. The browser's own
+   popover look is all taken back off, so what is left is the window, one
+   flat colour, and nothing else. The colour, the clip and the fading are the
+   component's own, written frame by frame. */
+
+.colour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  /* Nothing at all until the first frame clips it to the cursor. */
+  clip-path: inset(50%);
+  will-change: clip-path, opacity;
+}
+
+/* A popover of its own has a backdrop; this one covers the window itself. */
+.colour::backdrop {
+  background: none;
+}

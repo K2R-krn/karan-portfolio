@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { hero, projects, replies, wordList, wordListName } from "@/content";
 import { look, type Match } from "@/lib/match";
+import { between, clamp, io, rgb, seg, type Rect } from "@/lib/motion";
 import {
   GIVE_UP,
   GIVE_UP_FROM,
@@ -16,40 +16,10 @@ import {
 } from "@/lib/typing";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
+import { useGrow } from "./Grow";
 import { JumpButton } from "./Jump";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
 import styles from "./Film.module.css";
-
-/** Left, top, right, bottom, measured inside the pinned screen. */
-type Rect = [number, number, number, number];
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const io = (t: number) =>
-  t < 0.5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2;
-const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
-const rgb = (a: readonly number[], b: readonly number[], t: number) =>
-  `rgb(${a.map((v, i) => Math.round(mix(v, b[i], t))).join()})`;
-
-/**
- * Opening: taller first, then wider. Closing: narrower first, then shorter.
- * A wide, flat target goes the other way round.
- */
-function between(from: Rect, to: Rect, t: number, opening: boolean): Rect {
-  const slim = opening ? from : to;
-  const wide = slim[2] - slim[0] > (slim[3] - slim[1]) * 1.6;
-  let first = io(seg(t, 0, 0.62));
-  let second = io(seg(t, 0.3, 1));
-  if (!opening) [first, second] = [second, first];
-  const y = wide ? second : first;
-  const x = wide ? first : second;
-  return [
-    mix(from[0], to[0], x),
-    mix(from[1], to[1], y),
-    mix(from[2], to[2], x),
-    mix(from[3], to[3], y),
-  ];
-}
 
 /**
  * How long the name waits before it types itself back, counted from the last
@@ -88,13 +58,14 @@ export default function Film() {
   const cards = useRef<(HTMLElement | null)[]>([]);
   const slots = useRef<(HTMLElement | null)[]>([]);
 
-  /* The router is read on Enter only. Holding it in a ref keeps it out of the
-     effect below, which must run once: it owns the film's own styles. */
-  const router = useRouter();
-  const routerRef = useRef(router);
+  /* The page a word opens is opened on Enter only. Holding the way there in
+     a ref keeps it out of the effect below, which must run once: it owns the
+     film's own styles. */
+  const grow = useGrow();
+  const growRef = useRef(grow);
   useEffect(() => {
-    routerRef.current = router;
-  }, [router]);
+    growRef.current = grow;
+  }, [grow]);
 
   const setJob = (i: number) => (el: HTMLElement | null) => {
     jobs.current[i] = el;
@@ -381,7 +352,8 @@ export default function Film() {
         showList(true);
         return;
       }
-      if (hit.row.href) routerRef.current.push(hit.row.href);
+      /* The page grows out of the cursor, which is the window already. */
+      if (hit.row.href) growRef.current(hit.row.href, caret);
     };
 
     const onKey = (event: KeyboardEvent) => {

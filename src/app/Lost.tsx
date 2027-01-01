@@ -9,6 +9,8 @@ import {
   typedWords,
   wordListName,
 } from "@/content";
+import type { TypedWord } from "@/content";
+import { useGrow } from "@/components/Grow";
 import useTyping from "@/components/useTyping";
 import Word, { relight } from "@/components/Word";
 import { longestReply, reply } from "@/lib/typing";
@@ -33,9 +35,20 @@ export default function Lost({ children }: { children: ReactNode }) {
   const caret = useRef<HTMLSpanElement>(null);
   const beat = useCallback(() => relight(caret.current), []);
 
+  /* Enter opens the page the word means, which grows out of the cursor as it
+     does on the home page. */
+  const grow = useGrow();
+  const go = useCallback(
+    (row: TypedWord) => {
+      if (row.href) grow(row.href, caret.current);
+    },
+    [grow],
+  );
+
   const { shown, used, hit, lost } = useTyping(code, {
     extra: lostWords,
     beat,
+    go,
   });
 
   /* An empty word, or the 404 itself, is nothing to read: the line says how

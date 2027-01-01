@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -15,6 +15,7 @@ import {
 import { jumpScreen, lostWords, typedWords } from "@/content";
 import type { TypedWord } from "@/content";
 import { longestReply, reply } from "@/lib/typing";
+import { useGrow } from "./Grow";
 import useTyping from "./useTyping";
 import Word, { relight } from "./Word";
 import styles from "./Jump.module.css";
@@ -169,13 +170,14 @@ export function JumpButton() {
  */
 function Screen({ close }: { close: () => void }) {
   const here = usePathname();
-  const router = useRouter();
+  const grow = useGrow();
   const caret = useRef<HTMLSpanElement>(null);
   const beat = useCallback(() => relight(caret.current), []);
 
-  /* Enter opens the page the word means. The screen stays up until the new
-     page is ready, so the old one never flashes: the router gives the new
-     address only once it can show it. The page the visitor is already on just
+  /* Enter opens the page the word means, which grows out of the cursor on
+     this screen as it does on the home page: the colour lies over this
+     screen, and this screen closes under it once the new page is there, so
+     the old one never flashes. The page the visitor is already on just
      closes the screen. */
   const go = useCallback(
     (row: TypedWord) => {
@@ -184,9 +186,9 @@ function Screen({ close }: { close: () => void }) {
         close();
         return;
       }
-      router.push(row.href);
+      grow(row.href, caret.current);
     },
-    [here, router, close],
+    [here, grow, close],
   );
 
   const { shown, used, hit, lost } = useTyping("", {
