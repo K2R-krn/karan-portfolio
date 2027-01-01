@@ -191,7 +191,11 @@ function Graph({ chart }: { chart: Chart }) {
                 <span className={styles.value}>{bar.value}</span>
                 <span
                   aria-hidden="true"
-                  className={bar.mine ? `${styles.bar} ${styles.mine}` : styles.bar}
+                  className={
+                    bar.mine
+                      ? `${styles.amount} ${styles.mine}`
+                      : styles.amount
+                  }
                   style={{ width: `${(Number(bar.value) / top) * 100}%` }}
                 />
               </li>

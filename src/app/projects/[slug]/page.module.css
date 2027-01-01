@@ -302,7 +302,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bar {
+.amount {
   grid-column: 1 / -1;
   justify-self: start;
   height: 10px;
