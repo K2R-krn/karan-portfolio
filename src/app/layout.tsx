@@ -4,7 +4,7 @@ import Fade from "@/components/Fade";
 import Grow from "@/components/Grow";
 import Jump from "@/components/Jump";
 import Track from "@/components/Track";
-import { fullName } from "@/content";
+import { fullName, siteUrl } from "@/content";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -13,7 +13,10 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
+/* Every page writes its own addresses as paths, from the root. Next makes
+   them absolute against this one, which is the site's single address. */
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: fullName,
 };
 

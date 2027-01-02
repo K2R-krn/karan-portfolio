@@ -3,13 +3,15 @@ import Bar from "@/components/Bar";
 import Keep from "@/components/Keep";
 import Mail, { mailId } from "@/components/Mail";
 import { contact, contactPage, fullName } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import CopyEmail from "./CopyEmail";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${contactPage.name} \u2014 ${fullName}`,
   description: contactPage.description,
-};
+  path: "/contact",
+});
 
 /**
  * One black screen: what this page is for, the big email, and three ways to

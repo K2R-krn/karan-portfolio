@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Bar from "@/components/Bar";
 import { Parts } from "@/components/stage/Parts";
 import { fullName, research } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import stage from "@/components/stage/stage.module.css";
 import styles from "./page.module.css";
 import ResearchStage from "./ResearchStage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${research.heading} \u2014 ${fullName}`,
   description: research.description,
-};
+  path: "/research",
+});
 
 /**
  * The research page: one paper, one step at a time. Every word is served as

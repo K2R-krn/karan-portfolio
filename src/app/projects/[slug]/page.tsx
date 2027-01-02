@@ -13,6 +13,7 @@ import {
   views,
 } from "@/content";
 import type { Block, Chart, Picture, Section, Sides } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import styles from "./page.module.css";
 
 type Props = {
@@ -28,12 +29,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
      tab says so too. Without this the tab would fall back to the site's own
      title as soon as the page reached the browser. */
   if (!project || !page) {
-    return { title: `${lostPage.name} \u2014 ${fullName}` };
+    return pageMeta({
+      title: `${lostPage.name} \u2014 ${fullName}`,
+      description: lostPage.description,
+      path: null,
+    });
   }
-  return {
+  /* The canonical address is the page itself, whichever version is open:
+     In depth is the same page, read another way. */
+  return pageMeta({
     title: `${project.name} \u2014 ${fullName}`,
     description: page.description,
-  };
+    path: `/projects/${slug}`,
+  });
 }
 
 export default async function ProjectPage({ params, searchParams }: Props) {

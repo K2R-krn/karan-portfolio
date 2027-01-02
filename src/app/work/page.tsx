@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Bar from "@/components/Bar";
 import { Parts } from "@/components/stage/Parts";
 import { fullName, work } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import stage from "@/components/stage/stage.module.css";
 import styles from "./page.module.css";
 import WorkStage from "./WorkStage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${work.heading} \u2014 ${fullName}`,
   description: work.description,
-};
+  path: "/work",
+});
 
 /**
  * The work page: three jobs, one step at a time. Every word is served as

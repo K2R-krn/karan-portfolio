@@ -8,12 +8,14 @@ import {
   projectsHeading,
   readMore,
 } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${projectsHeading} \u2014 ${fullName}`,
   description: projectsDescription,
-};
+  path: "/projects",
+});
 
 /**
  * The four projects, one to a row. The name is the link, stretched over the

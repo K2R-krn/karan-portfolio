@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Bar from "@/components/Bar";
 import { Parts } from "@/components/stage/Parts";
 import { about, fullName } from "@/content";
+import { pageMeta } from "@/lib/meta";
 import stage from "@/components/stage/stage.module.css";
 import styles from "./page.module.css";
 import AboutStage from "./AboutStage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: `${about.heading} \u2014 ${fullName}`,
   description: about.description,
-};
+  path: "/about",
+});
 
 /**
  * The about page: a photo, and eight steps. Every word is served as plain
