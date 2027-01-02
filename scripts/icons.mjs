@@ -1,18 +1,16 @@
 /**
- * Draws the site's icons: the orange text cursor, upright and centred on a
- * black square, with no letter and no rounded corners.
+ * Draws the site's icons: an orange K on a flat black square, with no
+ * rounded corners.
  *
  *   node scripts/icons.mjs
  *
  * It writes src/app/icon.svg, src/app/favicon.ico and src/app/apple-icon.png,
- * which are committed. Run it again after changing the geometry or either
+ * which are committed. Run it again after changing the shape or either
  * colour below; nothing runs it during a build.
  *
- * The cursor is a little wider and a little shorter than the text cursor on
- * the pages, where it is 0.062em by 0.86em. At 16 pixels that shape would be
- * a hairline, so here it is an eighth of the square wide: two whole pixels at
- * 16, which is what "clear at 16px" takes. Every size below divides cleanly,
- * so the cursor lands on whole pixels and stays sharp.
+ * The K is written down once, as a polygon, and every size is drawn from
+ * those same points. The SVG hands them to the browser; the PNG and the
+ * bitmaps inside the .ico are filled here.
  */
 
 import { deflateSync } from "node:zlib";
@@ -20,34 +18,86 @@ import { writeFileSync } from "node:fs";
 
 const BLACK = [0x00, 0x00, 0x00];
 const ORANGE = [0xff, 0x5a, 0x1f];
+const hex = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
 
-/** The cursor's box on a square of side s, in pixels. */
-function caret(s) {
-  const width = Math.round(s / 8);
-  const height = Math.round(s * 0.625);
-  return {
-    x: Math.round((s - width) / 2),
-    y: Math.round((s - height) / 2),
-    width,
-    height,
-  };
+/** The square the K is drawn on, before it is scaled to a size. */
+const GRID = 32;
+
+/**
+ * Inter Tight Medium's own K, as a closed polygon on that square, going
+ * clockwise from the top of the stem. The stem stands on whole numbers,
+ * from 6 to 10, an eighth of the square: at 16 pixels that is two whole
+ * pixels and at 32 it is four, so the one upright stroke of the letter is
+ * sharp at the sizes a tab shows. The arms are the letter's own slants.
+ */
+const K = [
+  [6, 4],
+  [10, 4],
+  [10, 15.5],
+  [10.2, 15.5],
+  [20, 4],
+  [24.5, 4],
+  [14.9, 14.8],
+  [24.6, 28],
+  [20.2, 28],
+  [12.4, 17.3],
+  [10, 20.6],
+  [10, 28],
+  [6, 28],
+];
+
+/** Is this point, in the square's own numbers, inside the letter? */
+function inside(px, py) {
+  let hit = false;
+  for (let i = 0, j = K.length - 1; i < K.length; j = i++) {
+    const [xi, yi] = K[i];
+    const [xj, yj] = K[j];
+    if (
+      yi > py !== yj > py &&
+      px < ((xj - xi) * (py - yi)) / (yj - yi) + xi
+    ) {
+      hit = !hit;
+    }
+  }
+  return hit;
 }
 
-/** Is this pixel part of the cursor? */
-function lit(s, x, y) {
-  const c = caret(s);
-  return x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height;
+/**
+ * How much of one pixel the letter covers, from 0 to 1. The arms of a K are
+ * slanted, so a pixel on an edge is part letter and part square: this takes
+ * SAMPLES by SAMPLES points inside the pixel and counts the ones that land
+ * in the letter. The stem's edges fall on whole pixels, so they come back 0
+ * or 1 and stay sharp.
+ */
+const SAMPLES = 8;
+
+function coverage(s, x, y) {
+  const step = GRID / s / SAMPLES;
+  const left = (x * GRID) / s;
+  const top = (y * GRID) / s;
+  let n = 0;
+  for (let i = 0; i < SAMPLES; i++) {
+    for (let j = 0; j < SAMPLES; j++) {
+      if (inside(left + (i + 0.5) * step, top + (j + 0.5) * step)) n++;
+    }
+  }
+  return n / (SAMPLES * SAMPLES);
+}
+
+/** The colour of one pixel: orange and black, by the share covered. */
+function shade(s, x, y) {
+  const c = coverage(s, x, y);
+  return ORANGE.map((v, i) => Math.round(BLACK[i] + (v - BLACK[i]) * c));
 }
 
 /* ---- The SVG, which is the icon every modern browser takes ---- */
 
 function svg() {
-  const s = 32;
-  const c = caret(s);
+  const points = K.map(([x, y]) => `${x},${y}`).join(" ");
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges">`,
-    `  <rect width="${s}" height="${s}" fill="#000000"/>`,
-    `  <rect x="${c.x}" y="${c.y}" width="${c.width}" height="${c.height}" fill="#ff5a1f"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRID} ${GRID}">`,
+    `  <rect width="${GRID}" height="${GRID}" fill="${hex(BLACK)}"/>`,
+    `  <polygon points="${points}" fill="${hex(ORANGE)}"/>`,
     `</svg>`,
     ``,
   ].join("\n");
@@ -76,7 +126,7 @@ function chunk(type, body) {
   return Buffer.concat([head, body, tail]);
 }
 
-/** A square PNG, 8 bits a channel, no alpha: the square is opaque black. */
+/** A square PNG, 8 bits a channel, no alpha: the square behind is solid. */
 function png(s) {
   const head = Buffer.alloc(13);
   head.writeUInt32BE(s, 0);
@@ -87,7 +137,7 @@ function png(s) {
   for (let y = 0; y < s; y++) {
     let at = y * (1 + s * 3) + 1; // the row's filter byte stays 0
     for (let x = 0; x < s; x++) {
-      const [r, g, b] = lit(s, x, y) ? ORANGE : BLACK;
+      const [r, g, b] = shade(s, x, y);
       raw[at++] = r;
       raw[at++] = g;
       raw[at++] = b;
@@ -120,7 +170,7 @@ function bitmap(s) {
   for (let y = 0; y < s; y++) {
     let at = (s - 1 - y) * s * 4;
     for (let x = 0; x < s; x++) {
-      const [r, g, b] = lit(s, x, y) ? ORANGE : BLACK;
+      const [r, g, b] = shade(s, x, y);
       pixels[at++] = b;
       pixels[at++] = g;
       pixels[at++] = r;
