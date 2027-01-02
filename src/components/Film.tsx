@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { hero, projects, replies, wordList, wordListName } from "@/content";
+import {
+  hero,
+  projects,
+  replies,
+  typedWords,
+  wordList,
+  wordListName,
+} from "@/content";
 import { look, type Match } from "@/lib/match";
 import { between, clamp, io, rgb, seg, type Rect } from "@/lib/motion";
 import {
@@ -12,6 +19,8 @@ import {
   LIT,
   STEP,
   TYPES,
+  listens,
+  longestReply,
   taken,
 } from "@/lib/typing";
 import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
@@ -28,6 +37,15 @@ import styles from "./Film.module.css";
  */
 const STAY_FOUND = 8000;
 const STAY = 4000;
+
+/**
+ * The longest line the one line under the name can hold, the resting line
+ * included. It is there but unseen, under whatever the line says, so the name,
+ * the cursor and everything around the line stay where they are.
+ */
+const longest = longestReply(replies, typedWords, [
+  `${replies.rest.invite} ${replies.rest.how}`,
+]);
 
 /**
  * Hides the name before the first paint, so it cannot flash in full and
@@ -51,6 +69,8 @@ export default function Film() {
   const typedRef = useRef<HTMLSpanElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
+  const restRef = useRef<HTMLSpanElement>(null);
+  const sayRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLParagraphElement>(null);
   const afterRef = useRef<HTMLParagraphElement>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
@@ -86,11 +106,13 @@ export default function Film() {
     const typed = typedRef.current;
     const caret = caretRef.current;
     const hint = hintRef.current;
+    const rested = restRef.current;
+    const line = sayRef.current;
     const list = listRef.current;
     const after = afterRef.current;
     const tag = tagRef.current;
     if (!film || !pin || !win || !screen || !word || !typed || !caret) return;
-    if (!hint || !list || !after || !tag) return;
+    if (!hint || !rested || !line || !list || !after || !tag) return;
 
     const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const links = Array.from(
@@ -259,10 +281,15 @@ export default function Film() {
       sizeWord();
     };
 
-    /* Setting the same words again would make a screen reader say them
-       twice, so the line is only written when it really changes. */
-    const say = (line: string) => {
-      if (hint.textContent !== line) hint.textContent = line;
+    /**
+     * What the one line under the name says. Nothing said is the resting
+     * line's turn, and the orange invite with it; anything else is a reply to
+     * a word, which is grey. Setting the same words again would make a screen
+     * reader say them twice, so it is only written when it really changes.
+     */
+    const say = (said: string) => {
+      if (line.textContent !== said) line.textContent = said;
+      rested.hidden = said !== "";
     };
 
     const retype = () => {
@@ -308,7 +335,7 @@ export default function Film() {
       used = false;
       hit = null;
       showList(false);
-      say(replies.rest);
+      say("");
       retype();
     };
 
@@ -356,12 +383,20 @@ export default function Film() {
       if (hit.row.href) growRef.current(hit.row.href, caret);
     };
 
+    /**
+     * True while the name is the word a key belongs to, which is while its own
+     * screen is up. Past that the key is nobody's here, and the screen for
+     * jumping to a page takes it: that screen reads this very test, so a key
+     * is never heard twice and never by nobody.
+     */
+    const own = () => scrollY <= innerHeight * 0.3;
+
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.isComposing || event.keyCode === 229) return;
       /* The screen for jumping to a page owns the keys while it is up. */
       if (taken(event)) return;
-      if (scrollY > innerHeight * 0.3) return;
+      if (!own()) return;
       const k = event.key;
 
       if (k === "Enter") {
@@ -391,7 +426,7 @@ export default function Film() {
         used = false;
         hit = null;
         if (!listed) {
-          say(replies.rest);
+          say("");
           retype();
         }
         return;
@@ -433,6 +468,7 @@ export default function Film() {
     measure();
     addEventListener("resize", measure);
     addEventListener("keydown", onKey);
+    const quiet = listens(own);
     addEventListener("scroll", onScroll, { passive: true });
     document.fonts?.ready.then(() => {
       if (live) measure();
@@ -457,6 +493,7 @@ export default function Film() {
       removeEventListener("resize", measure);
       removeEventListener("keydown", onKey);
       removeEventListener("scroll", onScroll);
+      quiet();
       if (auto) clearInterval(auto);
       if (rest) clearTimeout(rest);
       if (late) clearTimeout(late);
@@ -487,8 +524,19 @@ export default function Film() {
                 The list takes no room of its own, so showing it moves
                 nothing. */}
             <div className={styles.aside} aria-live="polite">
-              <p className="dim" ref={hintRef}>
-                {replies.rest}
+              {/* The resting line, whatever the typing says in its place, and
+                  the longest line of all, which is there but unseen and keeps
+                  the room for every other. All three are laid in one cell, so
+                  nothing moves when the line changes. */}
+              <p className={styles.hint} ref={hintRef}>
+                <span className={styles.room} aria-hidden="true">
+                  {longest}
+                </span>
+                <span ref={restRef}>
+                  <span className={styles.invite}>{replies.rest.invite}</span>{" "}
+                  <span className="dim">{replies.rest.how}</span>
+                </span>
+                <span className="dim" ref={sayRef} />
               </p>
               <p className={styles.list} ref={listRef} hidden>
                 <span className="dim">{wordListName}: </span>

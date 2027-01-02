@@ -9,10 +9,10 @@
  */
 
 /** How long the cursor takes to grow into the whole window, in ms. */
-export const GROW = 420;
+export const GROW = 600;
 
 /** How long the colour takes to fade away once the new page is there, in ms. */
-export const GONE = 280;
+export const GONE = 350;
 
 /** How long a page takes to come up from black on every other move, in ms. */
 export const SOFT = 250;

@@ -14,6 +14,7 @@ const isProject = (way: Link) => way.href.startsWith("/projects/");
 export const jumpScreen: JumpScreen = {
   name: "Menu",
   key: "/",
+  press: { before: "Press ", key: "/", after: " for menu" },
   title: "Go to a page",
   close: "Close",
   how: {

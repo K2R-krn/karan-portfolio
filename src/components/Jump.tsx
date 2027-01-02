@@ -14,13 +14,21 @@ import {
 } from "react";
 import { jumpScreen, lostWords, typedWords } from "@/content";
 import type { TypedWord } from "@/content";
-import { longestReply, reply } from "@/lib/typing";
-import { useGrow } from "./Grow";
+import {
+  LETTER,
+  LIMIT,
+  heard,
+  longestReply,
+  reply,
+  taken,
+} from "@/lib/typing";
+import { claimed, useGrow } from "./Grow";
 import useTyping from "./useTyping";
 import Word, { relight } from "./Word";
 import styles from "./Jump.module.css";
 
-const { close: shut, groups, how, key, name, replies, title } = jumpScreen;
+const { close: shut, groups, how, key, name, press, replies, title } =
+  jumpScreen;
 
 /** The longest line the one line under the big word can hold. */
 const longest = longestReply(replies, [...lostWords, ...typedWords], [
@@ -51,8 +59,9 @@ function writing(): boolean {
 
 /**
  * The screen for jumping to any page, and the keys that open it: "/", Cmd+K
- * and Ctrl+K, on every page. It wraps the whole site, so every page has it
- * and the one dialog is never built twice.
+ * and Ctrl+K, on every page, and a letter on any page whose own big word is
+ * not listening for one. It wraps the whole site, so every page has it and the
+ * one dialog is never built twice.
  *
  * The dialog stays in the page and only its inside is built while it is open,
  * so the browser can give the focus back to whatever had it. While it is
@@ -63,9 +72,33 @@ export default function Jump({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
 
+  /* A keystroke cannot wait for a render, so these two follow the screen at
+     once and the keys below always know where they stand.
+
+     up:   the screen is up, or on its way up.
+     held: the letters pressed since, which the screen's own keys have not
+           taken over yet. Null while there is nothing to hand over. */
+  const up = useRef(false);
+  const held = useRef<string | null>(null);
+
+  /** Opens or closes the screen, with the letter that opened it, if any. */
+  const show = useCallback((on: boolean, letter = "") => {
+    up.current = on;
+    held.current = on ? letter : null;
+    setOpen(on);
+  }, []);
+
+  /* The screen's own keys are listening now: whatever was typed on the way
+     here is theirs, and every key after this one goes straight to them. */
+  const seed = useCallback(() => {
+    const letters = held.current ?? "";
+    held.current = null;
+    return letters;
+  }, []);
+
   const ways = useMemo<Ways>(
-    () => ({ open: () => setOpen(true), close: () => setOpen(false) }),
-    [],
+    () => ({ open: () => show(true), close: () => show(false) }),
+    [show],
   );
 
   useEffect(() => {
@@ -107,28 +140,54 @@ export default function Jump({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
+      /* While the colour of a page being opened is up, it owns the keyboard. */
+      if (claimed()) return;
 
       /* Cmd+K and Ctrl+K open it and close it again, over the browser's own
          job for that key. */
       if ((event.metaKey || event.ctrlKey) && !event.altKey) {
         if (event.key !== "k" && event.key !== "K") return;
         event.preventDefault();
-        if (!event.repeat) setOpen((was) => !was);
+        if (!event.repeat) show(!up.current);
         return;
       }
 
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key !== key) return;
+
       /* A text field keeps its own keys. The site has none, but a browser's
          own boxes and anything added later do. */
       if (writing()) return;
+
+      if (event.key === key) {
+        event.preventDefault();
+        if (!up.current) show(true);
+        return;
+      }
+
+      /* A letter, where no big word is listening for one, opens the screen
+         with that letter already typed. Every other key keeps its own job. */
+      if (event.repeat || !LETTER.test(event.key)) return;
+
+      /* The screen is on its way up and its keys are not listening yet, so
+         the letters wait here for them: however fast somebody types, none is
+         lost and none is read twice. */
+      if (held.current !== null) {
+        event.preventDefault();
+        if (held.current.length < LIMIT) held.current += event.key;
+        return;
+      }
+
+      /* The screen is up: its own keys have this. */
+      if (up.current) return;
+      /* Another screen is over the page, or the page's own big word hears it. */
+      if (taken(event) || heard()) return;
       event.preventDefault();
-      setOpen(true);
+      show(true, event.key);
     };
 
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, []);
+  }, [show]);
 
   return (
     <Here.Provider value={ways}>
@@ -140,20 +199,33 @@ export default function Jump({ children }: { children: ReactNode }) {
         ref={box}
         onClose={ways.close}
       >
-        {open && <Screen close={ways.close} />}
+        {open && <Screen close={ways.close} seed={seed} />}
       </dialog>
     </Here.Provider>
   );
 }
 
-/** The way into the screen: a button that reads as the links beside it. */
+/**
+ * The way into the screen: a button that reads as the links beside it. It
+ * says the key outright where there is a keyboard and a mouse to see it with
+ * and the bar has room for the words; elsewhere it is the one word, with the
+ * key after it where that still fits. It is the same button either way, and a
+ * screen reader hears whichever words are shown.
+ */
 export function JumpButton() {
   const { open } = useJump();
   return (
     <button type="button" className={styles.go} onClick={open}>
-      {name}
-      <span className={`dim ${styles.key}`} aria-hidden="true">
-        {key}
+      <span className={styles.press}>
+        {press.before}
+        <span className={styles.hot}>{press.key}</span>
+        {press.after}
+      </span>
+      <span className={styles.name}>
+        {name}
+        <span className={`dim ${styles.key}`} aria-hidden="true">
+          {key}
+        </span>
       </span>
     </button>
   );
@@ -168,7 +240,13 @@ export function JumpButton() {
  * Everything the keys do is in useTyping. This holds only what is shown, and
  * where Enter goes.
  */
-function Screen({ close }: { close: () => void }) {
+function Screen({
+  close,
+  seed,
+}: {
+  close: () => void;
+  seed: () => string;
+}) {
   const here = usePathname();
   const grow = useGrow();
   const caret = useRef<HTMLSpanElement>(null);
@@ -197,6 +275,7 @@ function Screen({ close }: { close: () => void }) {
     go,
     escape: "page",
     above: true,
+    seed,
   });
 
   const from = useRef(here);

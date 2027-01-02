@@ -209,3 +209,29 @@
     display: none;
   }
 }
+
+/* Where there is a keyboard to press the key on, a mouse or trackpad to read
+   the words with, and room in the bar for them, the button asks for the key
+   outright; the one word stands in everywhere else. Only the key is orange.
+   One of the two is always hidden outright, so a screen reader hears the words
+   that are shown and nothing besides. The width is measured: at 900px the five
+   items of the bar still sit on one line with clear space between them, and
+   the home page's own small button, which shows under 800px, never reaches
+   this. */
+.press {
+  display: none;
+}
+
+.hot {
+  color: #ff5a1f;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .press {
+    display: inline;
+  }
+
+  .name {
+    display: none;
+  }
+}

@@ -130,6 +130,16 @@ export type Ask = {
 };
 
 /**
+ * A line with one key set apart in it, as in "Press / for menu". The key is
+ * the one orange word; the rest reads as the words beside it.
+ */
+export type KeyLine = {
+  readonly before: string;
+  readonly key: string;
+  readonly after: string;
+};
+
+/**
  * Everything the page for a wrong address says. The big word is hidden from
  * a screen reader, which hears the heading and then the replies instead.
  * The row of pages under it is the list of words a visitor can type, so it
@@ -169,6 +179,11 @@ export type JumpScreen = {
   readonly name: string;
   /** The key that opens it, shown dim after that word. */
   readonly key: string;
+  /**
+   * What the bar says instead where there is a keyboard and a mouse and the
+   * bar has room for it. It is the same button, and does the same job.
+   */
+  readonly press: KeyLine;
   /** What a screen reader hears the screen called. */
   readonly title: string;
   /** The button at the top right. */
@@ -222,10 +237,19 @@ export type TypedWord = {
   readonly words: readonly string[];
 };
 
+/**
+ * The line under the name before anybody has typed, in two parts: the orange
+ * invite, which shows only at rest, and the grey line that says what to type.
+ */
+export type RestLine = {
+  readonly invite: string;
+  readonly how: string;
+};
+
 /** Everything the line under the name can say. */
 export type Replies = {
-  /** While the name is the name. */
-  readonly rest: string;
+  /** While the name is the name. Only the home page says this one. */
+  readonly rest: RestLine;
   /** While a visitor's word is up there and nothing matches it yet. */
   readonly typing: string;
   /** The word is one of a page's own, or the start of one. */

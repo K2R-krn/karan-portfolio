@@ -278,6 +278,18 @@ export default function Grow({ children }: { children: ReactNode }) {
     };
   }, [here, fade]);
 
+  /* Leaving the page for a wrong address is a full page load, so the browser
+     may keep this page in memory with the colour still up and hand it back on
+     Back. Whatever is left then is stale: it goes at once. Leaving is not the
+     moment to clear, because the colour is what covers the move. */
+  useEffect(() => {
+    const again = (event: PageTransitionEvent) => {
+      if (event.persisted) clear();
+    };
+    addEventListener("pageshow", again);
+    return () => removeEventListener("pageshow", again);
+  }, [clear]);
+
   useEffect(() => clear, [clear]);
 
   return <Here.Provider value={grow}>{children}</Here.Provider>;

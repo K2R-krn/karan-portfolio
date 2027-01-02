@@ -115,6 +115,27 @@
   position: relative;
 }
 
+/* The line itself: the resting line, whatever a reply says in its place, and
+   the longest line it can hold, all in one cell. The longest one is there but
+   unseen, so the cell keeps its room whatever the line says and the name, the
+   cursor and everything around them never move. */
+.hint {
+  display: grid;
+}
+
+.hint > span {
+  grid-area: 1 / 1;
+}
+
+.room {
+  visibility: hidden;
+}
+
+/* The invite to type, which only the resting line says. The replies are grey. */
+.invite {
+  color: #ff5a1f;
+}
+
 /* The list of words: plain wrapping text, no box. It is laid over the line
    under the name and takes no room of its own, so showing and hiding it
    leaves the name, the cursor and the rest of the text where they were. It

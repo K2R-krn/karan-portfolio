@@ -10,6 +10,7 @@ import {
   LIMIT,
   STEP,
   TYPES,
+  listens,
   taken,
 } from "@/lib/typing";
 
@@ -56,6 +57,13 @@ export type Keys = {
    * and the page under it hears none.
    */
   readonly above?: boolean;
+  /**
+   * The letters pressed before these keys were listening, read once as they
+   * take over. A letter pressed on a page whose own big word hears nothing
+   * opens the screen for jumping to a page and is held for it, so however
+   * fast somebody types, no letter is lost and none is read twice.
+   */
+  readonly seed?: () => string;
 };
 
 /**
@@ -70,8 +78,17 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
     lost: false,
   });
 
-  /* The effect below owns the keyboard and runs once, so everything it needs
-     from a render reaches it through this. */
+  /**
+   * The letters seed() handed over, which it hands over only once. In
+   * development the effect below runs, is cleaned up and runs again, and the
+   * second run would find nothing left to take: it reads them from here
+   * instead, so the word keeps the letter the first run already showed. A
+   * screen that is closed and opened again is a new one, with none of this.
+   */
+  const took = useRef("");
+
+  /* The effect below owns the keyboard and runs once in the browser, so
+     everything it needs from a render reaches it through this. */
   const router = useRouter();
   const from = useRef({ word, keys, router });
   useEffect(() => {
@@ -225,8 +242,28 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
     };
 
     addEventListener("keydown", onKey);
+
+    /* The page's own big word says so, so a letter pressed anywhere else can
+       be given to the screen for jumping to a page instead. A screen laid over
+       a page says nothing: it hears only what is pressed on it. */
+    const quiet = from.current.keys.above ? null : listens(() => true);
+
+    /* Whatever was typed on the way here is this word now, read the moment
+       the keys above are listening, so nothing falls between the two. */
+    const first = (from.current.keys.seed?.() || took.current).slice(0, LIMIT);
+    if (first) {
+      took.current = first;
+      text = first;
+      used = true;
+      mine = true;
+      letter = true;
+      from.current.keys.beat?.();
+      read();
+    }
+
     return () => {
       removeEventListener("keydown", onKey);
+      quiet?.();
       if (auto) clearInterval(auto);
       if (late) clearTimeout(late);
     };

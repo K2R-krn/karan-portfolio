@@ -80,13 +80,18 @@ export const typedWords: readonly TypedWord[] = [
 
 /** Everything the line under the name can say. */
 export const replies: Replies = {
-  rest: "Your keyboard works here. Try projects, work or help.",
-  typing: "Keep typing, or try help.",
+  /* Two parts, and only the home page says them: the orange invite, then the
+     grey line that says what to type. */
+  rest: {
+    invite: "Keep scrolling, or start typing.",
+    how: "Type projects, work, about or help, then press Enter.",
+  },
+  typing: "Keep typing, or type help.",
   found: (name) => `${name}. Press Enter to open.`,
   guess: (name) => `Did you mean ${name}? Press Enter to open.`,
   resume: "My r\u00e9sum\u00e9 isn't here yet. Press Enter to ask me for it.",
   list: "Press Enter for the list.",
-  unknown: "I don't know that one yet. Try projects, work or help.",
+  unknown: "I don't know that one yet. Type projects, work, about or help.",
 };
 
 /**

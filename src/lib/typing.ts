@@ -11,6 +11,13 @@ import type { Match } from "@/lib/match";
 /** The keys that type. Everything else is left to the browser. */
 export const TYPES = /^[\p{L}\p{N}.!?&+-]$/u;
 
+/**
+ * A letter, in any language: the one key that starts the typing on a page
+ * that has no big word of its own listening. A digit, a space and every other
+ * key keep their normal job there.
+ */
+export const LETTER = /^\p{L}$/u;
+
 /** The most letters a word can hold. */
 export const LIMIT = 12;
 
@@ -26,6 +33,32 @@ export const STEP = 95;
 
 /** How long the cursor stays lit after a key, before it blinks again. */
 export const LIT = 500;
+
+/**
+ * The big words that hear a letter themselves, each with the test that says
+ * whether it is listening right now: the name on the home page's first screen
+ * while that screen is up, and the 404 on the page for a wrong address.
+ *
+ * It is one condition, read from both sides. The word reads it to know the
+ * key is its own; the screen for jumping to a page reads it to know the key is
+ * nobody's, and opens with that letter already typed. So a letter is heard
+ * exactly once, never twice and never by nobody.
+ */
+const ears = new Set<() => boolean>();
+
+/** Says a big word is listening while its test is true. Returns the undo. */
+export function listens(test: () => boolean): () => void {
+  ears.add(test);
+  return () => {
+    ears.delete(test);
+  };
+}
+
+/** True while some page's own big word would hear a letter itself. */
+export function heard(): boolean {
+  for (const test of ears) if (test()) return true;
+  return false;
+}
 
 /**
  * True while a key belongs to somebody else. The screen for jumping to a page
