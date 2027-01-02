@@ -154,12 +154,36 @@ export default function Film() {
       el.style.fontSize = Math.min((100 * wide) / el.scrollWidth, tall) + "px";
     };
 
-    const sizeWord = () => {
+    /* The size the one big word is given for whatever stands in it now:
+       as wide as the screen allows, and never taller than the screen. */
+    const fitWord = () => {
       const pad = parseFloat(getComputedStyle(screen).paddingLeft);
       word.style.width = "max-content";
       word.style.fontSize = "100px";
+      return Math.min((100 * (W - pad * 2)) / word.offsetWidth, V * 0.55);
+    };
+
+    /* The size the full name is given, measured from its first letter to
+       its last with the whole of it in place. */
+    let nameSize = 0;
+    const sizeName = () => {
+      const was = typed.textContent;
+      typed.textContent = hero.word;
+      nameSize = fitWord();
+      typed.textContent = was;
+    };
+
+    const sizeWord = () => {
+      /* The word itself says which size it wants, so the size is right in
+         the same breath as the letter. Anything the name begins with, the
+         empty word and the whole name included, is the film's own typing
+         and is set at the full name's size, whether it is being typed or
+         deleted: it never grows or shrinks, and nothing under it moves.
+         Any other word is a visitor's, and fills the width from the first
+         letter on. */
+      word.style.width = "max-content";
       word.style.fontSize =
-        Math.min((100 * (W - pad * 2)) / word.offsetWidth, V * 0.55) + "px";
+        (hero.word.startsWith(text) ? nameSize : fitWord()) + "px";
       wordSlot = rectOf(caret);
     };
 
@@ -173,6 +197,7 @@ export default function Film() {
         name.style.width = "max-content";
         fitText(name, W - pad * 1.6, V * 0.62);
       }
+      sizeName();
       sizeWord();
       spots = links.map((l) => {
         const b = l.getBoundingClientRect();

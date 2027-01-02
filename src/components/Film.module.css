@@ -56,7 +56,13 @@
   letter-spacing: -0.057em;
   line-height: 0.8;
   white-space: nowrap;
-  font-size: 26vw;
+  /* The size the film's own script works out for the full name, written
+     the same way: as wide as the screen leaves room for, and never taller
+     than the screen. 2.43 is how wide "Karan" and the cursor after it are
+     at a font-size of 1, so the name is this size before the script runs
+     and this size after it, and nothing under it moves. */
+  font-size: min((100vw - var(--pad) * 2) / 2.43, 55vh);
+  font-size: min((100vw - var(--pad) * 2) / 2.43, 55svh);
   margin: 0;
   padding-bottom: 0.06em;
   user-select: none;
