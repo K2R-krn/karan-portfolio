@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { TypedWord } from "@/content";
 import { look, type Match } from "@/lib/match";
+import { settling } from "@/lib/track";
 import {
   GIVE_UP,
   GIVE_UP_FROM,
@@ -112,6 +113,9 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
     let letter = false;
     let late: ReturnType<typeof setTimeout> | null = null;
     let auto: ReturnType<typeof setInterval> | null = null;
+    /* One typed word is recorded once, and only once it has settled: a word
+       the visitor gave up on halfway is never recorded at all. */
+    const said = settling();
 
     const show = (hit: Match | null, lost = false) =>
       setState({ shown: text, used, hit, lost });
@@ -162,6 +166,8 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
         late = setTimeout(() => {
           late = null;
           setState((was) => (was.hit ? was : { ...was, lost: true }));
+          /* The line has given up on the word: it has settled. */
+          said.settled(text, false);
         }, GIVE_UP);
       }
     };
@@ -172,8 +178,12 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
       if (!hit) {
         wait();
         if (text.trim()) show(null, true);
+        said.settled(text, false);
         return;
       }
+      /* The word has settled, and it goes out before the page starts to
+         change. */
+      said.settled(text, true);
       const go = from.current.keys.go;
       if (go) {
         go(hit.row);
@@ -238,6 +248,8 @@ export default function useTyping(word: string, keys: Keys = {}): Typing {
       used = true;
       mine = true;
       from.current.keys.beat?.();
+      /* A key landed: whatever settles after this is a new word. */
+      said.again();
       read();
     };
 

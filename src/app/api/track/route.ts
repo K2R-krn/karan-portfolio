@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { after } from "next/server";
 import { isRobot, readAgent } from "@/lib/agent";
+import { mine } from "@/lib/me";
 
 /**
  * Records one thing a visitor did. POST only, and no answer ever has a body.
@@ -8,7 +9,7 @@ import { isRobot, readAgent } from "@/lib/agent";
  * problem never reaches a visitor; a request we do not gets 400, 403 or 413.
  * The save happens after the answer has gone out.
  *
- * Nothing in the browser calls this yet.
+ * src/lib/track.ts is what calls this.
  */
 
 export const runtime = "nodejs";
@@ -178,6 +179,9 @@ export async function POST(request: Request): Promise<Response> {
   const userAgent = request.headers.get("user-agent");
   /* Crawlers and link previews are not visits. Nothing is said about it. */
   if (isRobot(userAgent)) return empty(204);
+
+  /* One of my own browsers, which /api/me has left out of the visits. */
+  if (mine(request)) return empty(204);
 
   const length = Number(request.headers.get("content-length"));
   if (Number.isFinite(length) && length > maxBody) return empty(413);

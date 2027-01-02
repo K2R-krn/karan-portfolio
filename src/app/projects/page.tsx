@@ -39,7 +39,13 @@ export default function ProjectsPage() {
               style={{ "--shade": row.shade } as React.CSSProperties}
             >
               <h2 className={styles.name}>
-                <Link href={row.href} className={styles.open}>
+                <Link
+                  href={row.href}
+                  className={styles.open}
+                  /* The stretched link is the whole row, words and all, so
+                     what is recorded is this short name instead. */
+                  data-track={`${row.name} row`}
+                >
                   {/* The name is scaled from here, inside the link, so the
                       link's stretched pseudo-element still measures itself
                       against the row and not against a scaled box. The

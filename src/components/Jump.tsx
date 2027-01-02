@@ -215,7 +215,14 @@ export default function Jump({ children }: { children: ReactNode }) {
 export function JumpButton() {
   const { open } = useJump();
   return (
-    <button type="button" className={styles.go} onClick={open}>
+    /* Its words change with the width of the screen and hold the key
+       itself, so what is recorded is the short name instead. */
+    <button
+      type="button"
+      className={styles.go}
+      data-track={name}
+      onClick={open}
+    >
       <span className={styles.press}>
         {press.before}
         <span className={styles.hot}>{press.key}</span>

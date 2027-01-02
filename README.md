@@ -51,7 +51,29 @@ it turns away gets 400, 403 or 413. No answer has a body.
 No IP address and no visitor name is stored for visitors from the EEA, the UK,
 Switzerland, or an unknown country. The user agent itself is never stored,
 only the kind of device and a short browser name. Stored IPs are cleared after
-90 days.
+90 days. Nothing is stored in the visitor's browser: no cookie, no
+localStorage, no sessionStorage.
+
+### Where a visit came from
+
+Add `?ref=` to a link you hand out, and the word is kept with every event of
+that visit: `https://…/?ref=oracle`. It has to be lowercase letters, digits
+and hyphens, 40 characters at most; anything else is dropped. Without it, a
+visitor who followed a link from another site is recorded as that site, so
+`www.linkedin.com` becomes `from-linkedin-com`.
+
+### Leaving my own browsers out
+
+Open `/api/me` once in each browser I read the site in. It sets one cookie,
+and while that cookie is there nothing I do is recorded. `/api/me?off` takes
+it away again. Nothing links to either; I type them in. The cookie is for one
+browser, so it has to be done in each of them, and on the phone too.
+
+### On my own machine
+
+Nothing is sent from `localhost` or `127.0.0.1`. To watch the events while
+building, open the page with `?track=on`: that one page load sends, and a
+reload without it stops again.
 
 ## Layout
 

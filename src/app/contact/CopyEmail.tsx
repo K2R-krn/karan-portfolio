@@ -47,7 +47,14 @@ export default function CopyEmail() {
 
   return (
     <>
-      <button type="button" className={styles.copy} onClick={copy}>
+      {/* Both of its words are in there at once, and the one it shows
+          changes after a click, so the short name is what is recorded. */}
+      <button
+        type="button"
+        className={styles.copy}
+        data-track={contactPage.copy.idle}
+        onClick={copy}
+      >
         {/* Both words share one cell, so the button is always as wide as
             the wider of them and the links beside it never move. */}
         <span className={styles.slot}>

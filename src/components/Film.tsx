@@ -11,6 +11,7 @@ import {
   wordListName,
 } from "@/content";
 import { look, type Match } from "@/lib/match";
+import { settling } from "@/lib/track";
 import { between, clamp, io, rgb, seg, type Rect } from "@/lib/motion";
 import {
   GIVE_UP,
@@ -271,6 +272,9 @@ export default function Film() {
     let hit: Match | null = null;
     let auto: ReturnType<typeof setInterval> | null = null;
     let rest: ReturnType<typeof setTimeout> | null = null;
+    /* One typed word is recorded once, and only once it has settled: a word
+       the visitor gave up on halfway is never recorded at all. */
+    const said = settling();
     let late: ReturnType<typeof setTimeout> | null = null;
     let opening: ReturnType<typeof setTimeout> | null = null;
 
@@ -347,11 +351,20 @@ export default function Film() {
       if (!hit) {
         say(replies.typing);
         if (text.trim().length >= GIVE_UP_FROM) {
-          late = setTimeout(() => say(replies.unknown), GIVE_UP);
+          late = setTimeout(() => {
+            say(replies.unknown);
+            /* The line has given up on the word: it has settled. */
+            said.settled(text, false);
+          }, GIVE_UP);
         }
       } else if (hit.row.kind === "help") {
-        if (hit.how === "exact") showList(true);
-        else say(replies.list);
+        if (hit.how === "exact") {
+          showList(true);
+          /* The list is up: the word has settled, and it found something. */
+          said.settled(text, true);
+        } else {
+          say(replies.list);
+        }
       } else if (hit.row.kind === "resume") {
         say(replies.resume);
         stay = STAY_FOUND;
@@ -373,12 +386,17 @@ export default function Film() {
         if (late) clearTimeout(late);
         late = null;
         say(replies.unknown);
+        said.settled(text, false);
         return;
       }
       if (hit.row.kind === "help") {
         showList(true);
+        said.settled(text, true);
         return;
       }
+      /* The word has settled, and it goes out before the page starts to
+         change. */
+      said.settled(text, true);
       /* The page grows out of the cursor, which is the window already. */
       if (hit.row.href) growRef.current(hit.row.href, caret);
     };
@@ -455,6 +473,8 @@ export default function Film() {
         if (text.length < LIMIT) put(text + k);
       }
       used = true;
+      /* A key landed: whatever settles after this is a new word. */
+      said.again();
       read();
     };
 
