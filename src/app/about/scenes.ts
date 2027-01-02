@@ -48,7 +48,12 @@ function makeLayers(p: Pen) {
   const el = photo();
   if (!el) return;
   const { s: S, d, wide } = p;
-  const key = [S.x, S.y, S.w, S.h, d, wide, el.naturalWidth].join(" ");
+  /* The file the browser picked is part of the key: crossing the width
+     where the phone's own copy takes over hands the canvas a different
+     picture, and the layers are made again from that one. */
+  const key = [S.x, S.y, S.w, S.h, d, wide, el.currentSrc, el.naturalWidth].join(
+    " ",
+  );
   if (key === made || !el.complete) return;
   /* Loaded or not coming: either way the one in the page can go now. */
   made = key;

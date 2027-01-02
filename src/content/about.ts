@@ -26,6 +26,7 @@ const parts: readonly StagePart<AboutScene>[] = [
       {
         kind: "photo",
         src: "/about/karan.jpg",
+        phone: "/about/karan-phone.jpg",
         alt: "Karan, looking out of a window",
         width: 2200,
         height: 2000,

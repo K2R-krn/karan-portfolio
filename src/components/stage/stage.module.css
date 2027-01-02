@@ -164,6 +164,13 @@
   max-width: 33em;
 }
 
+/* The two files one photo is served as. The wrapper itself is no box at
+   all, so the picture takes up no room of its own and the <img> inside is
+   laid out exactly as the bare <img> was. */
+.photo {
+  display: contents;
+}
+
 /* ---- The heading a run of steps is held under ---- */
 
 /* The heading rests below the bar while the steps of its run go up behind

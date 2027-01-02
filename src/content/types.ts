@@ -322,7 +322,17 @@ export type StageBlock =
   /** The small grey word over a big line. */
   | { readonly kind: "label"; readonly text: string }
   /** The one big line of a step. It may end in a link. */
-  | { readonly kind: "say"; readonly text: string; readonly link: Link | null }
+  | {
+      readonly kind: "say";
+      readonly text: string;
+      readonly link: Link | null;
+      /**
+       * What a screen reader hears in place of a link whose words are too
+       * short to stand on their own, as "Read more" is. Left out where the
+       * link's own words already say where it goes.
+       */
+      readonly linkName?: string;
+    }
   | { readonly kind: "text"; readonly text: string }
   /**
    * The one real picture a scrolled page can carry. It is served in the
@@ -332,9 +342,11 @@ export type StageBlock =
   | {
       readonly kind: "photo";
       readonly src: string;
+      /** The same picture, smaller, for a phone. */
+      readonly phone: string;
       /** What the picture shows, for anyone who cannot see it. */
       readonly alt: string;
-      /** The file's own size in pixels. It is never shown larger. */
+      /** The wide file's own size in pixels. It is never shown larger. */
       readonly width: number;
       readonly height: number;
     };

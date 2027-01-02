@@ -12,6 +12,13 @@ import styles from "./stage.module.css";
  * those names from the page and looks each drawing up in the set the page
  * gave it.
  */
+/**
+ * Where the phone's own copy of a photo takes over. It is a plain media
+ * query, not a width in a srcset: the canvas crops the photo by the file's
+ * own width, so the browser has to pick one whole file, not a size.
+ */
+const PHONE = "(max-width: 480px)";
+
 export function Parts<S extends string>({
   parts,
 }: {
@@ -125,9 +132,13 @@ function Piece({ block, caret }: { block: StageBlock; caret: boolean }) {
               {block.text && " "}
               {/* Inside the site, next/link; out of it, a plain link. */}
               {block.link.href.startsWith("/") ? (
-                <Link href={block.link.href}>{block.link.label}</Link>
+                <Link href={block.link.href} aria-label={block.linkName}>
+                  {block.link.label}
+                </Link>
               ) : (
-                <a href={block.link.href}>{block.link.label}</a>
+                <a href={block.link.href} aria-label={block.linkName}>
+                  {block.link.label}
+                </a>
               )}
             </>
           )}
@@ -144,17 +155,25 @@ function Piece({ block, caret }: { block: StageBlock; caret: boolean }) {
       /* A real picture, in the HTML, in the drawing's box: it is there
          before the canvas runs and without it. Once the canvas has drawn
          it the stage marks it, and the page's own stylesheet takes it
-         from there. It is served whole, at its own size, because the
-         canvas copies it screen pixel for screen pixel. */
+         from there. Whichever of the two files the browser picks is
+         served whole, at its own size, because the canvas copies it
+         screen pixel for screen pixel.
+
+         The <picture> is no box at all, so the <img> inside it is laid
+         out exactly where the bare <img> was, and every rule that finds
+         it by [data-photo] still finds it. */
       return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          data-photo=""
-          src={block.src}
-          alt={block.alt}
-          width={block.width}
-          height={block.height}
-        />
+        <picture className={styles.photo}>
+          <source media={PHONE} srcSet={block.phone} />
+          <img
+            data-photo=""
+            src={block.src}
+            alt={block.alt}
+            width={block.width}
+            height={block.height}
+            fetchPriority="high"
+          />
+        </picture>
       );
   }
 }

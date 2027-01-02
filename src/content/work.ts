@@ -268,6 +268,7 @@ const parts: readonly StagePart<WorkScene>[] = [
         kind: "say",
         text: "Also in 2025, I published BERTBoost, research on predicting ICU readmissions.",
         link: { label: "Read more", href: "/research" },
+        linkName: "Read more about my research",
       },
     ],
   },
