@@ -28,6 +28,7 @@ import { A, COL, END, LEN, WORK, filmId, menuId } from "./filmStops";
 import Cores from "./Cores";
 import { useGrow } from "./Grow";
 import { JumpButton } from "./Jump";
+import Keep from "./Keep";
 import { Bars, Cap, Lanes, Ledger, SceneWords } from "./Scene";
 import styles from "./Film.module.css";
 
@@ -52,9 +53,16 @@ const longest = longestReply(replies, typedWords, [
  * Hides the name before the first paint, so it cannot flash in full and
  * vanish as the typing starts. It stays in the served HTML either way, and
  * the film puts it back if this page was opened part way down.
+ *
+ * It goes into the page as HTML rather than as a script element of React's
+ * own. The parser runs it while it reads the served page, which is the only
+ * moment it is wanted; opening this page from another one writes the same
+ * HTML into a node that is already in the document, where the browser never
+ * runs it, and the effect below blanks the name itself. React renders no
+ * script either way, so it has nothing to warn about.
  */
-const EARLY = `(function(){var w=document.getElementById("typed");
-if(w&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&scrollY<50)w.textContent=""})()`;
+const EARLY = `<script>(function(){var w=document.getElementById("typed");
+if(w&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&scrollY<50)w.textContent=""})()</script>`;
 
 /**
  * The film: 13 screens of scroll, one pinned screen, one rectangle. The
@@ -569,7 +577,7 @@ export default function Film() {
               </p>
             </div>
             <p className={styles.now} ref={afterRef}>
-              {hero.status}{" "}
+              <Keep text={hero.status} />{" "}
               <Link className={styles.source} href={hero.about.href}>
                 {hero.about.label}
               </Link>
@@ -583,7 +591,7 @@ export default function Film() {
             </p>
           </div>
         </section>
-        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
+        <div hidden dangerouslySetInnerHTML={{ __html: EARLY }} />
 
         <section
           className={`${styles.sc} ${styles.job} ${styles.threeRows}`}

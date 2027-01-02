@@ -1,4 +1,4 @@
-import { hero, menu, projects } from "./home";
+import { menu, projects } from "./home";
 import type { BarItem, Colour, Link, ProjectPage, ProjectRow, View } from "./types";
 
 /**
@@ -11,7 +11,7 @@ import type { BarItem, Colour, Link, ProjectPage, ProjectRow, View } from "./typ
  */
 export const menuAway: readonly BarItem[] = menu.map((item) => ({
   label: item.label,
-  short: item.href === "#top" ? hero.word : null,
+  short: item.short,
   href:
     item.href === "#top"
       ? "/"
@@ -73,7 +73,7 @@ export const projectPages: readonly ProjectPage[] = [
               src: `${benchwardenShots}/caught-slowdown.png`,
               width: 1172,
               height: 868,
-              alt: "A Benchwarden page for one EdgeRT benchmark. The heading reads plus 245.07 percent data_writes, with the count going from 28,694 to 99,014 between two commits. Below it the agent's hypothesis names the commit that staged each packed panel in a local buffer, and quotes six lines of src/kernels/gemm.cpp as its evidence.",
+              alt: "A Benchwarden page for one EdgeRT benchmark. The heading reads plus 245.07 percent data_writes, with the count going from 28,694 to 99,014 between two commits. Below it the agent\u2019s hypothesis names the commit that staged each packed panel in a local buffer, and quotes six lines of src/kernels/gemm.cpp as its evidence.",
               caption:
                 "Benchwarden caught an extra memory copy inside EdgeRT. Data writes rose from 28,694 to 99,014, and the AI agent pointed to the exact lines. I planted this slowdown to test the tool.",
             },
@@ -112,7 +112,7 @@ export const projectPages: readonly ProjectPage[] = [
         blocks: [
           {
             kind: "text",
-            text: "I added a `memcpy` of each packed panel inside EdgeRT's int8 matrix multiply. Instructions rose 13.2% and data writes rose 245%. Benchwarden found the commit in 3 steps from 7 candidates, and the agent blamed the extra copy, correctly.",
+            text: "I added a `memcpy` of each packed panel inside EdgeRT\u2019s int8 matrix multiply. Instructions rose 13.2% and data writes rose 245%. Benchwarden found the commit in 3 steps from 7 candidates, and the agent blamed the extra copy, correctly.",
           },
           {
             kind: "picture",
@@ -141,7 +141,7 @@ export const projectPages: readonly ProjectPage[] = [
         blocks: [
           {
             kind: "text",
-            text: "One four-thread benchmark looked 4.9% slower. A second measurement didn't reproduce it, so the check passed.",
+            text: "One four-thread benchmark looked 4.9% slower. A second measurement didn\u2019t reproduce it, so the check passed.",
           },
           {
             kind: "picture",
@@ -182,7 +182,7 @@ export const projectPages: readonly ProjectPage[] = [
         ],
       },
       {
-        heading: "What the agent can't promise",
+        heading: "What the agent can\u2019t promise",
         blocks: [
           {
             kind: "text",
@@ -216,7 +216,7 @@ export const projectPages: readonly ProjectPage[] = [
         blocks: [
           {
             kind: "text",
-            text: "Your phone can recognise what's in a photo without the internet. That takes millions of small calculations, and an engine that does them quickly.",
+            text: "Your phone can recognise what\u2019s in a photo without the internet. That takes millions of small calculations, and an engine that does them quickly.",
           },
           {
             kind: "text",
@@ -369,7 +369,7 @@ export const projectPages: readonly ProjectPage[] = [
           },
           {
             kind: "text",
-            text: "If a program tries to touch memory it doesn't own, Kestrel stops that program and says why. Everything else keeps running.",
+            text: "If a program tries to touch memory it doesn\u2019t own, Kestrel stops that program and says why. Everything else keeps running.",
           },
           {
             kind: "text",
@@ -429,7 +429,7 @@ export const projectPages: readonly ProjectPage[] = [
         blocks: [
           {
             kind: "text",
-            text: "When a program exits, its parent on another core can free its page tables while the first core is still using them. Kestrel switches that core to the kernel's own table before releasing the lock, so this can't happen. New cores also turn on their MMU before touching any lock, because ARM only guarantees the atomic instructions locks need on normal, cacheable memory.",
+            text: "When a program exits, its parent on another core can free its page tables while the first core is still using them. Kestrel switches that core to the kernel\u2019s own table before releasing the lock, so this can\u2019t happen. New cores also turn on their MMU before touching any lock, because ARM only guarantees the atomic instructions locks need on normal, cacheable memory.",
           },
         ],
       },
@@ -460,7 +460,7 @@ export const projectPages: readonly ProjectPage[] = [
         blocks: [
           {
             kind: "text",
-            text: "The process and sleep/wakeup design follows MIT's teaching kernel, xv6. The ARM64 parts, such as boot, memory, interrupts and starting cores, were written for Kestrel.",
+            text: "The process and sleep/wakeup design follows MIT\u2019s teaching kernel, xv6. The ARM64 parts, such as boot, memory, interrupts and starting cores, were written for Kestrel.",
           },
         ],
       },
@@ -487,19 +487,19 @@ export const projectPages: readonly ProjectPage[] = [
   {
     slug: "krushiseva",
     oneLine:
-      "Every entry has two sides. If they don't match, nothing is saved.",
+      "Every entry has two sides. If they don\u2019t match, nothing is saved.",
     tools: "Node.js, TypeScript, Prisma, PostgreSQL, Supabase",
     source: null,
     label: "In development",
     description:
-      "Every entry has two sides. If they don't match, nothing is saved. Backend for business software, an ERP, by Karansinh Rathod.",
+      "Every entry has two sides. If they don\u2019t match, nothing is saved. Backend for business software, an ERP, by Karansinh Rathod.",
     simple: [
       {
         heading: null,
         blocks: [
           {
             kind: "text",
-            text: "An agricultural supplies business with several branches keeps its accounts in TallyPrime. I'm building a replacement, alone, that is easier for everyday shop staff.",
+            text: "An agricultural supplies business with several branches keeps its accounts in TallyPrime. I\u2019m building a replacement, alone, that is easier for everyday shop staff.",
           },
           {
             kind: "text",
@@ -538,7 +538,7 @@ export const projectPages: readonly ProjectPage[] = [
     ],
     inDepth: [
       {
-        heading: "Why I'm building it",
+        heading: "Why I\u2019m building it",
         blocks: [
           {
             kind: "text",
@@ -556,7 +556,7 @@ export const projectPages: readonly ProjectPage[] = [
           {
             kind: "steps",
             steps: [
-              "Check: the user's role, the branch, and that the day is still open",
+              "Check: the user\u2019s role, the branch, and that the day is still open",
               "Calculate: GST for each line, in whole paise",
               "Lock: the stock rows, always in the same order, to avoid deadlocks",
               "Number: the next invoice number for that branch and year",
@@ -579,7 +579,7 @@ export const projectPages: readonly ProjectPage[] = [
         ],
       },
       {
-        heading: "A hard part: locking a row that doesn't exist",
+        heading: "A hard part: locking a row that doesn\u2019t exist",
         blocks: [
           {
             kind: "text",

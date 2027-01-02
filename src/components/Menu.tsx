@@ -32,7 +32,16 @@ export default function Menu() {
     <nav className={styles.nav} id={menuId}>
       {menu.map((item) => (
         <a key={item.href} href={item.href} onClick={(e) => go(e, item.href)}>
-          {item.label}
+          {item.short ? (
+            <>
+              <span className={styles.long}>{item.label}</span>
+              <span className={styles.short} aria-hidden="true">
+                {item.short}
+              </span>
+            </>
+          ) : (
+            item.label
+          )}
         </a>
       ))}
     </nav>

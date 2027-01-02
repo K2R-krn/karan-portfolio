@@ -17,3 +17,25 @@
 .nav a:hover {
   text-decoration: underline;
 }
+
+/* ---- The name, cut down where the full one no longer fits on one line ----
+   The long name is still there, unseen, so a screen reader hears it whole. */
+
+.short {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .short {
+    display: inline;
+  }
+}

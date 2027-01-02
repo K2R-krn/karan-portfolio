@@ -11,7 +11,7 @@ import { replies, wordList } from "./words";
 export const lostPage: LostPage = {
   name: "Page not found",
   code: "404",
-  heading: "There's no page here.",
+  heading: "There\u2019s no page here.",
   lead: "The link may be old, or have a typo.",
   how: {
     before: "Type where you want to go. Try ",
@@ -23,7 +23,7 @@ export const lostPage: LostPage = {
     ...replies,
     typing: "Keep typing, or pick a page below.",
     list: "Every page is in the list below.",
-    unknown: "I don't know that one yet. Every page is in the list below.",
+    unknown: "I don\u2019t know that one yet. Every page is in the list below.",
   },
   description: "No page at this address.",
 };

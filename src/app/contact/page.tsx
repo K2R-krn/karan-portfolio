@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Bar from "@/components/Bar";
+import Keep from "@/components/Keep";
 import Mail, { mailId } from "@/components/Mail";
 import { contact, contactPage, fullName } from "@/content";
 import CopyEmail from "./CopyEmail";
@@ -24,7 +25,9 @@ export default function ContactPage() {
       <main className={styles.main}>
         <div className={styles.top}>
           <h1 className="say">{contactPage.heading}</h1>
-          <p>{contactPage.lead}</p>
+          <p>
+            <Keep text={contactPage.lead} />
+          </p>
           <p className="dim">{contactPage.city}</p>
         </div>
 

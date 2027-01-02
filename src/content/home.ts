@@ -1,20 +1,13 @@
 import type {
+  BarItem,
   Before,
   Contact,
   Hero,
-  Link,
   Project,
 } from "./types";
 
 /** The full name, for the page title and the first menu link. */
 export const fullName = "Karansinh Rathod";
-
-export const menu: readonly Link[] = [
-  { label: "Karansinh Rathod", href: "#top" },
-  { label: "Work", href: "#work" },
-  { label: "Before", href: "#before" },
-  { label: "Contact", href: "#hello" },
-];
 
 export const hero: Hero = {
   word: "Karan",
@@ -24,6 +17,18 @@ export const hero: Hero = {
     "M.Tech in Computer Science, NIT Warangal. Open to internships and full-time roles.",
   about: { label: "About me", href: "/about" },
 };
+
+/**
+ * The menu. The name is the longest item: where the full name no longer
+ * fits on one line, the bar shows the one word a visitor types instead,
+ * and keeps the full name for a screen reader.
+ */
+export const menu: readonly BarItem[] = [
+  { label: fullName, href: "#top", short: hero.word },
+  { label: "Work", href: "#work", short: null },
+  { label: "Before", href: "#before", short: null },
+  { label: "Contact", href: "#hello", short: null },
+];
 
 /** Order is fixed: Benchwarden, EdgeRT, Kestrel, KrushiSeva. */
 export const projects: readonly Project[] = [
@@ -109,7 +114,7 @@ export const projects: readonly Project[] = [
     colour: "green",
     link: null,
     scene: {
-      say: "Every entry has two sides. If they don't match, nothing is saved.",
+      say: "Every entry has two sides. If they don\u2019t match, nothing is saved.",
       about: {
         text: "Being built to replace TallyPrime for an agricultural supplies business with several branches. Designed and built alone.",
         link: null,

@@ -89,9 +89,9 @@ export const replies: Replies = {
   typing: "Keep typing, or type help.",
   found: (name) => `${name}. Press Enter to open.`,
   guess: (name) => `Did you mean ${name}? Press Enter to open.`,
-  resume: "My r\u00e9sum\u00e9 isn't here yet. Press Enter to ask me for it.",
+  resume: "My r\u00e9sum\u00e9 isn\u2019t here yet. Press Enter to ask me for it.",
   list: "Press Enter for the list.",
-  unknown: "I don't know that one yet. Type projects, work, about or help.",
+  unknown: "I don\u2019t know that one yet. Type projects, work, about or help.",
 };
 
 /**

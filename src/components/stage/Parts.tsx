@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { StageBlock, StageHold, StagePart, StageStep } from "@/content";
+import Keep from "../Keep";
 import styles from "./stage.module.css";
 
 /**
@@ -117,7 +118,7 @@ function Piece({ block, caret }: { block: StageBlock; caret: boolean }) {
     case "say":
       return (
         <p className={styles.say}>
-          {block.text}
+          <Keep text={block.text} />
           {block.link && (
             <>
               {/* A space before it, unless the link is the whole line. */}
@@ -134,7 +135,11 @@ function Piece({ block, caret }: { block: StageBlock; caret: boolean }) {
         </p>
       );
     case "text":
-      return <p>{block.text}</p>;
+      return (
+        <p>
+          <Keep text={block.text} />
+        </p>
+      );
     case "photo":
       /* A real picture, in the HTML, in the drawing's box: it is there
          before the canvas runs and without it. Once the canvas has drawn

@@ -55,6 +55,12 @@ ul {
   color: var(--dim);
 }
 
+/* A hyphenated word, held on one line. The hyphen is the ordinary one; only
+   the place a line may break changes. */
+.keep {
+  white-space: nowrap;
+}
+
 a {
   color: inherit;
   text-underline-offset: 0.2em;
